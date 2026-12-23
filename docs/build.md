@@ -45,6 +45,7 @@ Ejecuta los comandos siguientes desde la raíz del repositorio. El archivo [sour
 
 ```sh
 python tools/build.py window --ndk "$ANDROID_NDK_ROOT" --out out/window --fetch -j 4
+python tools/build.py scene --ndk "$ANDROID_NDK_ROOT" --out out/scene --fetch -j 4
 python tools/build.py pace --ndk "$ANDROID_NDK_ROOT" --out out/pace --fetch -j 4
 python tools/build.py bridge --ndk "$ANDROID_NDK_ROOT" --out out/handoff --fetch -j 4
 python tools/build.py egl --ndk "$ANDROID_NDK_ROOT" --out out/egl --fetch -j 4
@@ -60,6 +61,7 @@ python tools/build.py all --ndk "$ANDROID_NDK_ROOT" --out out/full --fetch -j 4
 
 | Objetivo | Artefactos relativos a `--out` | Uso |
 | --- | --- | --- |
+| `scene` | `rose-preview/` | [Escena de 49 200 triángulos](scene.md). Cinco bibliotecas para la actividad y un ejecutable de prueba. El empaquetado del APK es opcional y separado. |
 | `window` | `rose-window/` | Cinco archivos para la [prueba de ventana de Android](window.md) a 1080 × 2400. |
 | `bridge` | `rose-bridge/`, `rose-window/` | [Paso de un búfer gráfico entre dos procesos](bridge.md). La carpeta de prueba incluye el consumidor GLES del sistema. |
 | `pace` | `rose-pace/`, `rose-pace-stock`, `rose-window/` | [Medición por fases y control de fábrica](pacing.md). El ejecutable de fábrica va separado de las bibliotecas de Mesa. |
@@ -104,7 +106,7 @@ python tools/run_android.py "$EGL_DIR" --sha256 HUELLAGLES --run-on-stock
 python tools/run_android.py "$GL_BIN" --sha256 HUELLAOPENGL --run-on-stock
 ```
 
-Para un directorio, la huella es el SHA-256 de las líneas de sus componentes, ordenadas por nombre. Hay seis en `rose-bridge` y cinco en las demás carpetas. Cada línea contiene el SHA-256 del archivo, dos espacios, su nombre y un salto LF. Para un ejecutable suelto se calcula directamente sobre sus bytes. Conserva `rose-window/` y `rose-egl/` separados. Las bibliotecas llevan nombres iguales y están compiladas para rutas diferentes.
+Para un directorio, la huella es el SHA-256 de las líneas de sus componentes, ordenadas por nombre. Hay seis en `rose-bridge` y en `rose-preview` y cinco en las demás carpetas. Cada línea contiene el SHA-256 del archivo, dos espacios, su nombre y un salto LF. Para un ejecutable suelto se calcula directamente sobre sus bytes. Conserva `rose-window/` y `rose-egl/` separados. Las bibliotecas llevan nombres iguales y están compiladas para rutas diferentes.
 
 El programa de ejecución comprueba `CPH2205`, `CPH2205_11_F.72`, `arm64-v8a` y arranque completo. Crea una carpeta única en `/data/local/tmp`, copia exclusivamente los archivos previstos y comprueba sus huellas también en el teléfono. Ejecuta el programa como usuario de ADB con un límite de 45 segundos. No solicita permisos de administrador. La ruta de bibliotecas se fija sólo para el proceso privado de Mesa y se conserva el cargador Vulkan del teléfono.
 

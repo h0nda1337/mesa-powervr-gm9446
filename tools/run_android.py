@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pace
+import preview
 
 
 def adb(*args, check=True, seconds=12):
@@ -45,13 +46,16 @@ def single_stock_device():
 def payload(binary):
     egl = binary.is_dir()
     if egl:
-        demos = ("rose-egl", "rose-window", "rose-pace", "rose-bridge")
+        demos = ("rose-egl", "rose-window", "rose-pace", "rose-bridge", "rose-preview")
         programs = [p for p in demos if (binary / p).is_file()]
         if len(programs) != 1:
             raise RuntimeError("Expected exactly one EGL demo in the directory")
-        names = (programs[0], "libglapi.so", "libEGL_rose.so", "libGLESv2_rose.so", "zink_dri.so")
+        driver = "libzink_dri.so" if programs[0] == "rose-preview" else "zink_dri.so"
+        names = (programs[0], "libglapi.so", "libEGL_rose.so", "libGLESv2_rose.so", driver)
         if programs[0] == "rose-bridge":
             names += ("rose-consumer",)
+        if programs[0] == "rose-preview":
+            names += ("librose_panel.so",)
         sources = {name: binary / name for name in names}
     elif binary.name == "rose-pace-stock":
         sources = {"rose-pace-stock": binary}
@@ -62,7 +66,7 @@ def payload(binary):
         buf = path.read_bytes()
         if buf[:6] != b"\x7fELF\x02\x01" or buf[16:20] != b"\x03\x00\xb7\x00":
             raise RuntimeError("Expected arm64 ELF for " + name)
-        if name in ("rose-zink", "zink_dri.so") and b"libvulkan.so\0" not in buf:
+        if name in ("rose-zink", "zink_dri.so", "libzink_dri.so") and b"libvulkan.so\0" not in buf:
             raise RuntimeError("Missing Vulkan loader")
         if name == "rose-zink" and b"gm9446_zink_readback_ok" not in buf:
             raise RuntimeError("Wrong executable")
@@ -70,8 +74,15 @@ def payload(binary):
             raise RuntimeError("Wrong executable")
         if name == "rose-window" and (b"gm9446_window_ok" not in buf or b"libmediandk.so\0" not in buf):
             raise RuntimeError("Wrong Android window executable")
-        if name in ("rose-pace", "rose-pace-stock", "rose-bridge", "rose-consumer"):
-            marker = {"rose-bridge": b"gm9446_bridge_ok",
+        if name == "librose_panel.so":
+            required = (b"ANativeActivity_onCreate\0", b"rose_present\0", b"libandroid.so\0",
+                        b"libEGL_rose.so\0", b"libGLESv2_rose.so\0", b"zink (PowerVR Rogue GM9446)")
+            if not all(label in buf for label in required) or b"libmediandk.so\0" in buf:
+                raise RuntimeError("Wrong native scene library")
+        if name == "rose-preview" and (b"librose_panel.so\0" not in buf or b"libz.so\0" not in buf):
+            raise RuntimeError("Preview must use the app renderer and zlib")
+        if name in ("rose-pace", "rose-pace-stock", "rose-bridge", "rose-consumer", "rose-preview"):
+            marker = {"rose-preview": b"gm9446_preview_ok", "rose-bridge": b"gm9446_bridge_ok",
                       "rose-consumer": b"gm9446_consumer_ok"}.get(name, b"gm9446_pace_ok")
             if (marker not in buf or b"libmediandk.so\0" not in buf or
                     b"libandroid.so\0" not in buf):
@@ -148,7 +159,7 @@ def complete_bridge(output, status):
                 lines[21] == "result=gm9446_consumer_ok" and lines[23] == "result=gm9446_bridge_ok")
 
 
-def run(binary, sha256, upload_first=False, trace_file=None):
+def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
     sources, hashes, fingerprint = payload(binary)
     if fingerprint != sha256:
         raise RuntimeError("Local SHA-256 mismatch")
@@ -158,6 +169,9 @@ def run(binary, sha256, upload_first=False, trace_file=None):
         raise RuntimeError("Timing options require a rose-pace payload")
     if trace_file is not None and (trace_file.exists() or not trace_file.parent.is_dir()):
         raise RuntimeError("Use a new local trace file in an existing directory")
+    if capture is not None and ("rose-preview" not in sources or capture.suffix.lower() != ".png"
+                                or capture.exists() or not capture.parent.is_dir()):
+        raise RuntimeError("Use --capture only with rose-preview and a new local PNG path")
     serial, shell = single_stock_device()
     folder = shell("toybox", "mktemp", "-d", "-p", "/data/local/tmp", "rose-zink.XXXXXXXX")[1]
     if not re.fullmatch(r"/data/local/tmp/rose-zink\.[a-zA-Z0-9]{6,12}", folder):
@@ -166,6 +180,9 @@ def run(binary, sha256, upload_first=False, trace_file=None):
     program = next(iter(sources))
     flags = ["--upload-first"] if upload_first else []
     paths = {name: folder + "/" + name for name in sources}
+    if capture is not None:
+        flags = ["--capture"]
+        paths["frame.png"] = folder + "/frame.png"
     try:
         for name, source in sources.items():
             adb("-s", serial, "push", str(source), paths[name], seconds=60)
@@ -201,6 +218,10 @@ def run(binary, sha256, upload_first=False, trace_file=None):
         elif program == "rose-bridge":
             if not complete_bridge(out, rc):
                 raise RuntimeError("Incomplete hardware buffer handoff")
+        elif program == "rose-preview":
+            report = preview.parse(out, rc)
+            if capture is not None:
+                image = preview.retrieve(adb, shell, serial, paths["frame.png"], report["poses"][0])
         elif not complete_readback(egl, out, rc, window):
             raise RuntimeError("No complete GM9446 readback")
     finally:
@@ -212,6 +233,10 @@ def run(binary, sha256, upload_first=False, trace_file=None):
         except RuntimeError:
             raise RuntimeError("Could not confirm cleanup of " + folder) from None
         print("temporary_directory_removed=yes")
+    if capture is not None:
+        with capture.open("xb") as fp:
+            fp.write(image)
+        print("preview_sha256=" + hashlib.sha256(image).hexdigest())
     if trace_file is not None:
         with trace_file.open("x", encoding="utf-8", newline="\n") as fp:
             json.dump(trace, fp, separators=(",", ":"))
@@ -223,6 +248,7 @@ if __name__ == "__main__":
     parser.add_argument("binary", type=Path, help="trusted rose-zink or rose-pace-stock file or EGL demo directory")
     parser.add_argument("--upload-first", action="store_true", help="reverse the two rose-pace phases")
     parser.add_argument("--trace", type=Path, help="new local file for a verified rose-pace timing trace")
+    parser.add_argument("--capture", type=Path, help="new PNG from rose-preview's own off-display buffer")
     parser.add_argument("--sha256", help="expected digest of your own build")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--digest", action="store_true", help="print digest locally without ADB")
@@ -231,12 +257,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         if args.digest:
-            if args.upload_first or args.trace:
-                parser.error("timing options require --run-on-stock")
+            if args.upload_first or args.trace or args.capture:
+                parser.error("timing and preview options require --run-on-stock")
             print(payload(args.binary.resolve())[2])
         elif not args.sha256:
             parser.error("--sha256 is required for --run-on-stock")
         else:
-            run(args.binary.resolve(), args.sha256.lower(), args.upload_first, args.trace)
+            run(args.binary.resolve(), args.sha256.lower(), args.upload_first, args.trace, args.capture)
     except (OSError, RuntimeError) as e:
         parser.exit(1, f"{e}\n")

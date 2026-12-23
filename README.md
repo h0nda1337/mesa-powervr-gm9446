@@ -2,14 +2,19 @@
 
 **BloodRose · OPPO Reno5 Lite CPH2205 · MediaTek MT6779 · Android arm64**
 
-**Dos procesos del Reno5 Lite ya comparten imágenes de GPU a 1080 × 2400.** Mesa 22.1.7 y Zink dibujan con Vulkan de ColorOS F.72. Otro proceso importa el búfer como textura con GLES de fábrica, refleja la imagen y añade una marca. Los 124 416 000 píxeles finales de 48 imágenes coincidieron. Las ventanas se mantienen fuera de pantalla. La aceleración de la interfaz de [BloodRose](https://github.com/h0nda1337/bloodrose-cph2205) con su propio kernel sigue pendiente.
+**La PowerVR del Reno5 Lite ya dibuja una rosa 3D de 49 200 triángulos mediante Mesa y Zink.** El [fotograma original](docs/rose-f72.png) salió del teléfono a 1080 × 2400. En cuatro series con un lector de imágenes de Android, los 360 fotogramas en movimiento cumplieron el presupuesto de 30 Hz tras dos entregas de preparación por serie. Los [datos de inicio y cadencia](docs/scene.md) distinguen ambas fases.
 
-> **English** · Experimental Android arm64 builds for a physical GM9446. Mesa Zink renders through stock Vulkan. A second process imports the same Android hardware buffers through EGLImage and samples them with stock GLES. All 48 off-display outputs matched the reference. The native PowerVR compiler profile is offline only. No flashable images or proprietary binaries are included.
+<p align="center"><a href="docs/scene.md"><img src="docs/rose-f72.png" width="238" alt="Rosa de BloodRose generada por la GM9446 sobre fondo oscuro con reflejos naranja"></a></p>
+
+Las pruebas usan Mesa 22.1.7 y Vulkan de ColorOS F.72 fuera de pantalla. La demostración para el panel está compilada, pendiente de prueba visible. La aceleración de la interfaz de [BloodRose](https://github.com/h0nda1337/bloodrose-cph2205) con su propio kernel sigue pendiente.
+
+> **English** · Mesa Zink renders a 41-petal 3D scene through stock Vulkan on the physical GM9446. The app renderer passed off-display depth, motion, window recreation and timing tests. Display presentation and acceleration on the custom kernel remain unverified. The experimental native PowerVR compiler profile is offline only.
 
 ## Qué funciona
 
 | Ruta | Evidencia del 23 de diciembre de 2026 | Alcance |
 | --- | --- | --- |
+| [Rosa 3D y biblioteca de la app](docs/scene.md) | 24 bits de profundidad. El dibujo inicial se recuperó al recrear la ventana. El peor de los 360 cuadros en movimiento tardó 23,06 ms en la prueba a 30 Hz. | [Siete variantes](data/scene-f72.json). Se midió la entrega al lector, hasta la señal del productor. |
 | [Dos procesos](docs/bridge.md) | 3 pares de procesos × 16 imágenes de **1080 × 2400**. El [control sin reflejo](data/rose-bridge-f72.json) falló por los 999 808 píxeles previstos. | Zink → AHardwareBuffer → EGLImage → GLES del sistema. |
 | [EGL + ventana Android](docs/window.md) | [Original](data/rose-window-f72.json) y [corregida](data/rose-window-recheck-f72.json), cada una con 3 procesos × 8 imágenes de **1080 × 2400**. **124 416 000 píxeles exactos** entre ambas. | Zink, Kopper y Vulkan WSI. Seis búferes distintos por proceso. |
 | [Subida de texturas y tiempos](docs/pacing.md) | Al reemplazar 10,37 MB por cuadro, la mediana bajó de **19,59 a 11,17 ms** y el p95 de **27,17 a 12,678 ms**. | 240 muestras estables por ruta. La espera inicial se mide por separado. |
@@ -22,13 +27,14 @@ Las pruebas de 64 × 64 comprobaron **163 840 píxeles en 40 imágenes**. La [pr
 
 Zink avisa de tres funciones ausentes relacionadas con polígonos sin relleno, bordes de textura y líneas. Las escenas evitan esas funciones. Miden exactitud, sin evaluar FPS, duración de batería, conformidad Khronos ni aceleración de SurfaceFlinger.
 
-## Qué cambió en la última prueba
+## Entrega de texturas
 
 Zink seguía buscando después de encontrar el lote solicitado y conservaba trabajo ya terminado. Tras [corregir la búsqueda y comprobar la señal del lote más antiguo](docs/pacing.md), la serie con subidas completas pasó de 239 a 0 cuadros por encima de 16,67 ms en 240 muestras. El primer dibujo aún tarda más. El ensayo mide hasta que un lector puede consumir la imagen, fuera del panel.
 
 ## Cómo se conecta todo
 
 ```text
+rose-preview → librose_panel → EGL / GLES de Mesa → Zink → Vulkan → AImageReader
 rose-bridge → Zink → Vulkan → ventana → AHardwareBuffer → rose-consumer → GLES → ventana
 rose-window → EGL de Mesa → GLES 2 → Zink → Vulkan de ColorOS → ventana → AImageReader
 rose-egl    → EGL de Mesa → GLES 2 → Zink → Vulkan de ColorOS → pbuffer
@@ -45,6 +51,7 @@ Consulta el [perfil Vulkan reducido](data/cph2205-f72.json) y ejecuta las [prueb
 
 ```sh
 python3 tools/vk_caps.py
+python3 -B tools/preview.py data/scene-f72.json --png docs/rose-f72.png
 python3 -B tools/pace.py data/pace/fixed
 python3 -B -m unittest discover -s tests -v
 ```
@@ -61,6 +68,7 @@ La compilación y el cálculo de la huella son locales. La ejecución en el tel�
 ## Material del proyecto
 
 - [Compilación, herramientas y artefactos](docs/build.md)
+- [Rosa 3D, mediciones y APK de prueba](docs/scene.md)
 - [Dos procesos y un búfer compartido entre Mesa y GLES](docs/bridge.md)
 - [Ventana de Android, entrega de búferes y sincronización](docs/window.md)
 - [Tiempos por fase, inicio y control con GLES de fábrica](docs/pacing.md)

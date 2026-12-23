@@ -61,6 +61,8 @@ En EGL, [egl_bundle.py](../tools/egl_bundle.py) valida las dependencias ELF de l
 
 En la compilación actual de ventana se agregan [1104](../patches/1104-zink-batch-lookup.patch) y [1105](../patches/1105-zink-window-poll.patch) para recuperar lotes completados. El [informe de medición](pacing.md) incluye la variante anterior, el control con GLES de fábrica y la compilación corregida. El objetivo `pace` utiliza dos binarios independientes construidos a partir del mismo código. El de fábrica se ejecuta sin cargar las bibliotecas privadas.
 
+El objetivo `scene` añade [1106](../patches/1106-android-app-driver-name.patch) sobre ese conjunto en su propio árbol de Mesa. Cambia el nombre que busca el cargador para que funcione con las convenciones del directorio de bibliotecas de Android. La [misma biblioteca de la app](scene.md) se enlaza con el ejecutable de prueba fuera de pantalla.
+
 ## PowerVR nativo
 
 El objetivo experimental es **GM9446, BVNC 24.50.208.504**. Se contrastaron las mediciones del proyecto con los archivos públicos de OPPO en la revisión `235dfa346382bc864a73f37d2753cd491a072570` de MT6779.

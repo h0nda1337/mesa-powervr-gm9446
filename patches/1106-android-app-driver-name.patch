@@ -1,0 +1,21 @@
+diff --git a/src/loader/loader.c b/src/loader/loader.c
+--- a/src/loader/loader.c
++++ b/src/loader/loader.c
+@@ -633,8 +633,17 @@
+       driver = dlopen(path, RTLD_NOW | RTLD_GLOBAL);
+ #endif
+       if (driver == NULL) {
++#ifdef ROSE_ANDROID_WINDOW
++         /* The packaged Android demo ships its driver as libzink_dri.so.
++          * Keep the module in the application's native library directory. */
++         const char *prefix = !strcmp(driver_name, "zink") &&
++                              !strcmp(lib_suffix, "_dri") ? "lib" : "";
++         snprintf(path, sizeof(path), "%.*s/%s%s%s.so", len,
++                  p, prefix, driver_name, lib_suffix);
++#else
+          snprintf(path, sizeof(path), "%.*s/%s%s.so", len,
+                   p, driver_name, lib_suffix);
++#endif
+          driver = dlopen(path, RTLD_NOW | RTLD_GLOBAL);
+          if (driver == NULL) {
+             dl_error = dlerror();

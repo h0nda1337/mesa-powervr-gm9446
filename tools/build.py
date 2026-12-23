@@ -73,12 +73,13 @@ def build(args):
     egl = args.target in ("egl", "all")
     pace = args.target in ("pace", "all")
     bridge = args.target in ("bridge", "all")
+    scene = args.target in ("scene", "all")
     window = args.target == "window" or pace or bridge
     if args.baseline and args.target not in ("window", "pace"):
         raise SystemExit("--baseline only applies to the window and pace comparisons")
     pvr = args.target in ("pvr", "all")
     modern = args.target in ("zink-modern", "all")
-    want = ["libdrm"] + (["legacy"] if legacy or egl or window else [])
+    want = ["libdrm"] + (["legacy"] if legacy or egl or window or scene else [])
     if modern or pvr:
         want.append("mesa")
     archives = {k: obtain(SOURCES[k], cache, args.fetch) for k in want}
@@ -99,14 +100,20 @@ def build(args):
         retirement = [] if args.baseline else opts["retirement_patches"]
         window_src = dict(opts, patches=opts["patches"] + opts["window_patches"] + retirement)
         sources["window"] = prepare(window_src, archives["legacy"], out / "window-src", host)
+    if scene:
+        opts = SOURCES["legacy"]
+        app_patches = (opts["patches"] + opts["window_patches"] +
+                       opts["retirement_patches"] + opts["scene_patches"])
+        sources["scene"] = prepare(dict(opts, patches=app_patches), archives["legacy"],
+                                   out / "scene-src", host)
     prefix = out / "android-prefix"
     ini = out / "aarch64.ini"
     with ini.open("x") as fp:
         run([sys.executable, ROOT / "tools/android_cross.py", ndk, prefix], out, host, stdout=fp)
 
-    def compile_tree(name, source, *targets, native=False, extra=()):
+    def compile_tree(name, source, *targets, native=False, extra=(), config=None):
         env = host if native else cross
-        flags = (CONFIG / (name + ".args")).read_text().splitlines()
+        flags = (CONFIG / ((config or name) + ".args")).read_text().splitlines()
         platform = [] if native else ["--cross-file", ini, "--libdir", "lib"]
         run(["meson", "setup", name, sources[source], "--wrap-mode=nofallback",
              *platform, *extra, *flags], out, env)
@@ -141,6 +148,11 @@ def build(args):
             run([sys.executable, ROOT / "tools/egl_bundle.py", ndk, window_dir, package, "--bridge"],
                 out, host)
             artifacts.extend(sorted(package.iterdir()))
+    if scene:
+        scene_dir = compile_tree("android-scene", "scene", config="android-window")
+        package = out / "rose-preview"
+        run([sys.executable, "-B", ROOT / "tools/scene_bundle.py", ndk, scene_dir, package], out, host)
+        artifacts.extend(sorted(package.iterdir()))
     if modern:
         modern_dir = compile_tree("android-zink", "mesa")
         artifacts.extend(modern_dir / f for f in (
@@ -169,7 +181,7 @@ def build(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=("zink", "egl", "window", "pace", "bridge",
+    parser.add_argument("target", choices=("zink", "egl", "window", "pace", "bridge", "scene",
                                            "pvr", "zink-modern", "all"))
     parser.add_argument("--ndk", type=Path, required=True)
     parser.add_argument("--baseline", action="store_true",

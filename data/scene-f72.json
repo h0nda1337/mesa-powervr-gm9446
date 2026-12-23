@@ -1,0 +1,582 @@
+{
+  "date": "2026-12-23",
+  "platform": "CPH2205_11_F.72",
+  "size": [
+    1080,
+    2400
+  ],
+  "petals": 41,
+  "triangles": 49200,
+  "depth_bits": 24,
+  "window": "AImageReader",
+  "renderer": "zink (PowerVR Rogue GM9446)",
+  "mesa": "22.1.7",
+  "phase": "30 Hz outside the display only in revision clock",
+  "groups": [
+    {
+      "revision": "full",
+      "payload_sha256": "c686e45faff71af5ad92919cbbbd8d8b0ba3b035bf85459262f6920ab0352e19",
+      "png_sha256": "371a94d4531eaf69410f5f62100f55353c6d27636161fb2d8abc3789770101b8",
+      "runs": [
+        {
+          "capture": true,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=497646 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 91658384, 31649616, 29724077, 26928538, 24676615, 20105461, 19786538, 21193077, 19462769, 19680846, 19350154, 17789847, 17763308, 16856539, 16161077, 19559615, 18462077, 18093384, 16715846, 16386539, 16364616, 16826077, 18520615, 18680616, 16534384, 18798923, 16109231, 16567077, 16356770, 16458231, 19091231, 16623000, 16631769, 16434692, 15960462, 16059154, 16397076, 16461307, 15882000, 16684000, 16026538, 15892077, 16507615, 18511538, 15795154, 18381231, 16614462, 19910385, 20212923, 19287385, 19196231, 18197077, 17667077, 18044077, 17632461, 17835000, 17553923, 18060000, 19305153, 17923538 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=488707 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 83619615, 20269846, 20664077, 20458077, 20761000, 19194692, 18108154, 18217077, 18551538, 18424539, 18316385, 18970769, 17641692, 19704307, 18403693, 18739461, 16726385, 17261692, 17151923, 16323154, 15899769, 15942385, 16079769, 16235538, 16053231, 16392308, 16348384, 16409923, 16015462, 16028231, 18265538, 16612769, 16973692, 16502770, 16238231, 16279693, 16218923, 15988615, 16168308, 16213846, 15985077, 16367462, 16241385, 16366462, 16029077, 21822693, 19879847, 22987385, 19994000, 19635000, 19092693, 18297307, 17815692, 17993462, 17736231, 17826770, 17469846, 18069923, 17681000, 17895846 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=492359 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 83536538, 20335231, 20624923, 20625077, 22497462, 19424461, 20178923, 20537308, 19696846, 18283846, 18659385, 18835616, 18998769, 18568769, 17992770, 20099000, 20461769, 19757693, 19256769, 19521538, 20455539, 19816615, 20183770, 19465307, 19056384, 19276000, 18049615, 16156692, 16363384, 18049308, 18643000, 16826923, 16463462, 16441769, 16227769, 16164308, 16295461, 16413231, 15674692, 16082615, 16194154, 15794923, 16367308, 16321231, 16306308, 18528769, 16689847, 19216461, 19762538, 19617846, 19149000, 17137308, 17101461, 17187231, 18077769, 19464462, 19769615, 19671846, 19317615, 17886615 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=352383 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 84072538, 21480923, 20975616, 21252384, 22517538, 20581692, 20998615, 19446385, 20770153, 20849923, 21050770, 20995076, 20343461, 20449154, 19987154, 19872077, 19118154, 18417461, 19626077, 19858538, 19614384, 19446769, 18850077, 16620692, 17195385, 16154154, 15932462, 16455923, 15982461, 15693615, 18912539, 16587769, 17976077, 17150769, 17185923, 16302461, 16117539, 16184154, 15906846, 16393077, 16208769, 16026154, 17170615, 17895616, 16062230, 17777231, 16408231, 19426307, 20039538, 19203384, 18315846, 19751539, 18560769, 18582769, 19504538, 19335231, 20064769, 19973692, 18843308, 17078539 ]
+        }
+      ]
+    },
+    {
+      "revision": "branch",
+      "payload_sha256": "c52d0a001f69ab55afa226e293438c99695b4e020a3185abeae6ab76e444b1c4",
+      "png_sha256": "371a94d4531eaf69410f5f62100f55353c6d27636161fb2d8abc3789770101b8",
+      "runs": [
+        {
+          "capture": true,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=411714 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 80414077, 17730231, 18052539, 17568462, 17548539, 15185231, 15210462, 15377077, 15515077, 15893231, 15753923, 15699615, 15734077, 15342693, 16636923, 17399308, 17383923, 15497923, 15268077, 14819770, 14860308, 14421539, 14146308, 14270539, 14621692, 14265154, 14147230, 14585923, 14178846, 14265077, 16773538, 14421769, 14664000, 14679000, 14350077, 13883769, 14630846, 13986231, 14030000, 14095154, 14159308, 14274154, 14036538, 14020462, 14120923, 16585538, 13759385, 16927461, 17245077, 17154231, 17802923, 17275230, 17386616, 17898462, 18236769, 17907308, 19439692, 17769846, 18403000, 18839923 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=486754 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 83185000, 20895308, 21047231, 20766692, 21517846, 21511077, 19010384, 18783077, 18691538, 19344846, 18629538, 18546307, 19146154, 19034153, 19647384, 20674154, 19871692, 19598077, 21927385, 21542308, 21873077, 20878923, 18143692, 19623461, 17134307, 16979000, 16456077, 16301846, 15475308, 15447692, 17240308, 16851462, 16762384, 15464462, 15530461, 16105692, 17189231, 17979385, 16943769, 18374077, 17019616, 15650231, 17137846, 16635769, 16234616, 17143846, 15587769, 18213308, 17282846, 17568000, 17472385, 17922461, 17998923, 19312154, 18746846, 17487692, 17919000, 19669154, 19646846, 17629769 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=490935 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 83138077, 19822923, 21267308, 21055770, 21308077, 21363000, 18306307, 18634462, 19045230, 20597923, 18454230, 18521769, 19365385, 17664769, 18217615, 20525846, 19142077, 20834923, 21465385, 20176538, 20725000, 18184538, 17693616, 16870385, 16427307, 15963615, 15658769, 15176846, 15050615, 14186077, 16897000, 13834154, 14250693, 14411307, 14776539, 14694231, 14643308, 14134077, 14002539, 14174847, 14267462, 13904077, 14446154, 14712000, 14083615, 16557692, 14041615, 17078538, 17976230, 18862847, 17432000, 19082461, 19645462, 18787539, 17249692, 17433154, 17310154, 17412000, 17677077, 18961846 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=486d2db6 warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=486d2db6 warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=b5a86443 border=486d2db6 warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=3d0d2996 border=486d2db6 warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=486067 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 83305538, 20866307, 20960077, 21037000, 21052923, 21156308, 18970692, 19110769, 18709923, 19083462, 18459154, 17057769, 17687077, 19305924, 17967154, 20108539, 18980692, 18669538, 17402693, 16881307, 16310231, 16561384, 15927923, 15807539, 16093077, 16033308, 14921846, 15460539, 16813539, 14609231, 16455154, 14934692, 15011308, 15275539, 15519615, 14369000, 14557770, 14401231, 16919000, 16279461, 14597000, 14410692, 13964307, 14156615, 14113538, 16717231, 14368307, 16998539, 17220846, 17067692, 17610230, 17819770, 19694077, 18590847, 19246923, 17556769, 17381461, 19537231, 19376385, 18838692 ]
+        }
+      ]
+    },
+    {
+      "revision": "backplate",
+      "payload_sha256": "e6f7dae12168471d9156561fa9cd32602e3b7ad065704d865773885d0f5d1882",
+      "png_sha256": "ffdcd4ee7f6524c4cc40a1ab9f598a0e40243c6320455abe2f5c38e81cb0d71d",
+      "runs": [
+        {
+          "capture": true,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=405154 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 59217385, 12643462, 12748769, 12139153, 12217770, 11283692, 10925077, 11317923, 11015539, 11182231, 11584769, 11632538, 12069308, 12193616, 12258308, 13453538, 12254615, 11962077, 11910923, 12082230, 11654538, 12060461, 11317384, 11389539, 11851539, 11644615, 11292769, 11500077, 11669461, 11098692, 13361692, 11452769, 11579693, 11721923, 11563308, 11614385, 12345385, 11896846, 12347462, 12018616, 12413769, 11352462, 11534923, 11543308, 11370000, 13521846, 11576384, 12345308, 13501538, 15760923, 15865616, 17272615, 16600076, 15206846, 17196230, 17438769, 15974923, 16799077, 16892923, 16807616 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=437557 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 64143846, 19260692, 19806846, 20586000, 19478692, 16351000, 13855154, 13595615, 13713000, 13797847, 14662692, 13948615, 13916461, 13927846, 13607461, 14326154, 13012385, 12644231, 13451846, 13610923, 12671769, 12158846, 12444615, 12213385, 12512538, 12188385, 11488692, 11780230, 11723385, 11629230, 14212462, 11815923, 11685769, 11964923, 11863846, 11534308, 11785923, 11876846, 11584385, 11707384, 11817385, 11859846, 11717308, 11664231, 11086616, 13389692, 11873846, 12754539, 15417462, 16995076, 15803693, 15761616, 16842231, 17331693, 16051385, 16809538, 16746539, 16999615, 16656770, 16717615 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=474282 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 63488077, 19784461, 20230923, 19579000, 19267692, 16649616, 14842539, 15023615, 15085615, 13490923, 13577231, 13633000, 14082615, 14549000, 13249077, 15614923, 13638615, 13737923, 12690308, 12270307, 12779923, 12642153, 12605693, 13224230, 11853385, 12474770, 11590769, 12206154, 11486692, 11058000, 14562846, 11570923, 11819000, 11817692, 11611923, 11812846, 11722769, 11847000, 12191000, 11798846, 11854692, 11652077, 11690462, 11670461, 11511769, 13582615, 12366000, 13402539, 16407231, 16992461, 16323692, 16808462, 16572615, 16724000, 16728616, 16566846, 16753077, 17626000, 16608692, 15197385 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=437018 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 63687308, 19244077, 19350384, 19219923, 19625385, 16668231, 14184846, 14312077, 14139692, 14185616, 13947308, 13204693, 13938846, 14198923, 13909461, 14709077, 13266307, 12923077, 13359384, 13404539, 13157616, 12598230, 12409692, 12354923, 12534923, 12461461, 11751000, 12178230, 11781846, 11787692, 13171770, 12170384, 12105000, 12301538, 12231769, 12887770, 11907077, 11549385, 11464461, 11393153, 11828692, 11367385, 11909462, 13248462, 11917538, 13433307, 11545770, 12671385, 15500307, 16623693, 16644692, 16816923, 16644769, 17712077, 17084307, 16879077, 16557923, 17130077, 16425539, 16734846 ]
+        }
+      ]
+    },
+    {
+      "revision": "sprites",
+      "payload_sha256": "508e69be1487b39081e7d3f9ddf4d5d13d19a9072a45547a129c3d6456f6f765",
+      "png_sha256": "28a8a063ce783915122f6b792870eea4d97928709acda2ba50b26169334adc0c",
+      "runs": [
+        {
+          "capture": true,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=c8b829a0 border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=557259 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 73314770, 28227077, 29678923, 29737231, 29230539, 27533385, 24101231, 21309000, 20568384, 19197462, 18778462, 20146538, 20006615, 20321615, 19892538, 20313538, 19584231, 19262846, 19772538, 19665153, 19487231, 19565307, 18903077, 19061923, 20261692, 19978384, 18736846, 19998076, 19288769, 20247154, 19595770, 16726461, 16736307, 19909461, 19249615, 19164923, 19831846, 19527385, 19719461, 19707769, 17007231, 19354231, 17563616, 19705000, 19334693, 20177154, 20321615, 19155077, 20799769, 19340615, 19648077, 19534385, 19708693, 19554231, 19857692, 19227538, 19217077, 19367846, 20207539, 19289000 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=c8b829a0 border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=544813 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 64199000, 20151769, 20624923, 20457154, 20818384, 17780923, 17612077, 17911385, 17551384, 18467846, 19978385, 18866462, 17565538, 19069384, 19248385, 19558769, 17502616, 18916846, 20626923, 19724384, 19866307, 18747846, 18735769, 19178000, 16331461, 16752615, 16416154, 17284769, 19580385, 17106308, 19120616, 16716923, 19619308, 17328923, 20237154, 19717154, 17316770, 16611846, 16609000, 17113231, 20162385, 18874770, 20175385, 19390000, 19610000, 19444615, 17547231, 18690769, 19971384, 19433539, 19501462, 19595154, 19738231, 19489000, 19799769, 19865154, 18424615, 20421077, 19578924, 19757154 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=c8b829a0 border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=487842 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 63704462, 20003385, 20327692, 20293462, 21941538, 18117769, 17681462, 17448231, 17713615, 19738692, 19577462, 19752385, 19849308, 19946154, 19571846, 20222461, 20071692, 19415692, 19737384, 20032000, 18724385, 19222692, 19609385, 19359462, 19703539, 19495693, 19124769, 17658769, 19953308, 18964000, 20062615, 17343769, 19266616, 19341307, 19484769, 19440077, 19225077, 19278000, 18714077, 17448230, 18159077, 18341538, 18930231, 19848461, 19097693, 19301615, 19592077, 17939923, 20136769, 19224231, 19314308, 19699077, 19192000, 18965462, 19385385, 19208000, 19057461, 17641384, 18720693, 18952538 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=c8b829a0 border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=469873 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 64980770, 20664077, 20787846, 22413615, 21802077, 20489308, 18769615, 17730308, 20320000, 20163384, 19752307, 19758307, 19893308, 19849924, 19357539, 19908231, 19502692, 19753538, 18917462, 19118846, 20171231, 19243077, 19071692, 19379384, 17414538, 17391154, 17015539, 19372461, 19011077, 16904307, 20166769, 17623000, 18619462, 18800538, 19922385, 19548385, 19692769, 19617846, 18582846, 17184307, 19523461, 18519616, 19219000, 20094769, 19136077, 19561385, 17219307, 18097000, 18334769, 19287923, 19431077, 20353616, 19933231, 19436538, 19506462, 19996693, 19818538, 19739462, 19131461, 18290846 ]
+        }
+      ]
+    },
+    {
+      "revision": "varyings",
+      "payload_sha256": "d3343bc4479a895899f98fe83cf78ecdcc63477e0fd601fe9dcbdee55a866b07",
+      "png_sha256": "ffdcd4ee7f6524c4cc40a1ab9f598a0e40243c6320455abe2f5c38e81cb0d71d",
+      "runs": [
+        {
+          "capture": true,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=471733 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 55593923, 11086384, 10938538, 10509847, 10759231, 9190846, 9219923, 9196000, 9682077, 10099308, 9106231, 10209077, 9708693, 9524769, 10342154, 12107769, 10106769, 9974385, 10940000, 10447385, 10958461, 10117616, 10938615, 10281384, 10488230, 10107616, 10419923, 10778923, 11093231, 10986539, 13322846, 10318461, 10316000, 10312462, 10620923, 11084000, 10783308, 10923231, 10517769, 10761924, 10872769, 11194077, 11198846, 11289769, 11344231, 12359308, 10712769, 11065077, 11436923, 12577462, 14726308, 14067077, 15175846, 15217000, 15355153, 15512462, 15403692, 15803077, 17184616, 15399615 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=531747 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 60146693, 16348692, 17585615, 16113077, 17211384, 15094077, 13600308, 14494385, 13664077, 14168385, 14104230, 14927539, 15295308, 14325000, 14769000, 14533692, 13048154, 13315384, 13592846, 14100847, 13972539, 13446385, 12815539, 13212000, 12500923, 12143538, 12320846, 11837615, 11312616, 11359385, 13339923, 11550539, 11580539, 12184693, 11751385, 11813846, 12910154, 11924000, 11931000, 12005385, 11148693, 11442153, 11219539, 10873769, 11217538, 12750077, 11383769, 12781769, 15450384, 15385077, 15284307, 15315308, 15311461, 15459769, 15777077, 15843923, 15320154, 15807000, 15968846, 16083923 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=467083 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 60296846, 16500847, 17256538, 15874692, 17388770, 15093384, 12871769, 13610846, 13434615, 14167308, 14530846, 13151461, 12911538, 13202846, 12500846, 14185692, 12800769, 12171231, 12229616, 13590923, 11739230, 12036693, 12149153, 13473307, 11921692, 11812307, 11375846, 11581385, 11291154, 11288692, 13218462, 10832616, 11181461, 11110154, 11916846, 11142769, 11378461, 11007307, 10975846, 12124846, 11896923, 10574539, 10821154, 11044154, 10499846, 12560923, 10995154, 12514385, 14728769, 15497231, 15328769, 15487462, 15388538, 15656539, 15754385, 15574231, 15466077, 15365692, 15618846, 15985308 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=386943 buffers=6 sync_files=61 stride=1088",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 61200385, 15976770, 16042385, 15911615, 16285847, 15258846, 15107462, 14262230, 13767000, 14637462, 14530230, 12754385, 13107923, 14211846, 12715538, 14247770, 12635462, 12671384, 13402769, 12914307, 11993846, 12304077, 14181693, 12022846, 12352692, 12070923, 12236539, 12330384, 11387154, 11545923, 12514616, 11502769, 11161077, 11483538, 11774308, 11623384, 11801154, 12010846, 11432307, 12103077, 12096154, 11827307, 12184154, 10878307, 11074462, 12112384, 10477308, 11581308, 14444462, 15517692, 15300461, 18947847, 16835615, 15237539, 14804231, 15023846, 14627615, 15014384, 14939077, 15130000 ]
+        }
+      ]
+    },
+    {
+      "revision": "shared",
+      "payload_sha256": "f6bf8937eb4343b66add83f68efc9ca03dedef1776fb12404814b1ab2a973471",
+      "png_sha256": "ffdcd4ee7f6524c4cc40a1ab9f598a0e40243c6320455abe2f5c38e81cb0d71d",
+      "runs": [
+        {
+          "capture": true,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=408534 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 59946770, 16198846, 16035692, 15684231, 15784230, 14950539, 13246153, 13807000, 13600692, 12090769, 13008769, 12656846, 13599923, 12830308, 11456385, 13839769, 11740385, 12189000, 12215770, 12247154, 12325538, 12164307, 11194693, 11503847, 11715616, 11646770, 11356923, 11322154, 11363462, 10905692, 13026307, 11216692, 11681000, 12471308, 12391462, 12019923, 12601693, 13968923, 13992308, 12993384, 14127846, 13597231, 12775538, 14205307, 11884462, 13310000, 12010769, 14160615, 15274923, 15437461, 15937616, 15388153, 16358846, 15581461, 15243000, 15538538, 15210923, 15883923, 15846846, 15748616 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=381576 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 58650770, 15255307, 15679923, 14647769, 14452539, 13874077, 14246539, 12659231, 12829077, 12918077, 11846923, 13362231, 12389077, 12456153, 12422308, 13674077, 12352462, 13100307, 12722846, 11605692, 12286846, 12216077, 12724000, 12557154, 13111847, 12587385, 12352538, 12677538, 11723307, 11709847, 13181923, 11538385, 11462923, 12751000, 13229153, 13507231, 12481846, 12859385, 14713231, 14887846, 12317846, 12402539, 12509077, 11863616, 12370231, 14570000, 12184385, 14373000, 15311616, 15014077, 15040770, 15514846, 15487385, 15419616, 15433846, 16821077, 15420385, 15470000, 15431923, 15351154 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=388004 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 58715461, 14322385, 14572154, 16370000, 15696231, 14126538, 14417769, 12966077, 13103693, 12924462, 11877538, 11924539, 12460847, 12544308, 11849000, 13618538, 11866154, 12594846, 12599000, 14651308, 12800693, 14826923, 13053307, 12678385, 12226462, 11959769, 11472462, 11576693, 11641154, 10929539, 14100615, 11518385, 11451616, 12081154, 12230769, 11533077, 11327077, 11576384, 11359769, 11104538, 11590462, 11498153, 11007692, 11076308, 10854923, 13579077, 11447616, 12437462, 15092308, 15494076, 15637154, 15339384, 15300923, 15464615, 15101307, 15170153, 15260538, 15526461, 15501923, 15500923 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=418629 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 59727385, 14514616, 14470462, 14826923, 14653385, 14466769, 14439308, 12745385, 12763847, 12726769, 11463000, 11499385, 11905154, 11588462, 11754692, 13303692, 11973231, 12455769, 12648000, 12738769, 12517000, 12528154, 13075923, 11507308, 11848000, 11636000, 12350461, 11791308, 11623846, 11745692, 13520692, 11866385, 11544231, 11695307, 11330154, 11439769, 11761076, 11766077, 11461770, 11221000, 11248923, 10954692, 11773769, 11376461, 11224000, 12920769, 11695077, 11725077, 14396615, 15077154, 15255616, 15234692, 15379000, 15843154, 15698385, 15741539, 16316769, 15534307, 15525231, 15333077 ]
+        }
+      ]
+    },
+    {
+      "revision": "clock",
+      "payload_sha256": "084645c24feb10a9d7c40930d577f5f2dbc0f2fb25efecb255e950bf356e4998",
+      "png_sha256": "ffdcd4ee7f6524c4cc40a1ab9f598a0e40243c6320455abe2f5c38e81cb0d71d",
+      "runs": [
+        {
+          "capture": true,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=529848 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "stage=control mode=moving center=72e1fb1f border=efd30b5e warm=205995 alpha_errors=0",
+            "stage=cadence hz=30 moving=90 cold_ns=119204308,60631847 p50_ns=16741851 p95_ns=18131541 max_ns=19668397 late=0 skipped=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 58470308, 13870308, 14537846, 13840770, 13922538, 12302693, 11803769, 11025077, 10720077, 10493231, 10730384, 10920693, 10767462, 11121615, 10647231, 12499770, 10950461, 10861461, 11776615, 11662308, 11841308, 11423923, 11289230, 11357000, 11755231, 11800539, 11558692, 11561692, 11523615, 11836154, 13734616, 11434154, 11546846, 11077000, 10949000, 11383693, 11446462, 11823692, 10767385, 11538538, 11769616, 11400000, 11108538, 10814769, 10569461, 13021615, 10927308, 12119616, 14872385, 15699076, 14955692, 15263462, 15962615, 15601769, 15240076, 15319616, 15545077, 15767385, 15769461, 15795385 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=529333 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "stage=control mode=moving center=da1eceec border=efd30b5e warm=205995 alpha_errors=0",
+            "stage=cadence hz=30 moving=90 cold_ns=120030846,60091769 p50_ns=16749062 p95_ns=17965298 max_ns=19388770 late=0 skipped=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 60765692, 15868385, 16060770, 16257539, 16815924, 15117615, 12800770, 12089769, 12549692, 12955769, 12152000, 12294923, 13091308, 12762538, 12497539, 14251923, 12732692, 12654923, 13465847, 13544154, 12577000, 12561616, 12870231, 13834000, 13105692, 12515539, 12999308, 12076385, 11458923, 11430615, 13278231, 11631230, 11246307, 11855153, 11711616, 11735385, 12467385, 12483384, 11826770, 12421154, 11874693, 11405692, 11690000, 11679230, 11715154, 12914000, 11369769, 13212154, 15688769, 15402385, 14862846, 15152462, 15898923, 15345923, 15687615, 15550308, 15337231, 15822615, 16624384, 15674077 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=528016 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "stage=control mode=moving center=4833764d border=efd30b5e warm=205997 alpha_errors=0",
+            "stage=cadence hz=30 moving=90 cold_ns=134195154,60412000 p50_ns=16808499 p95_ns=17869155 max_ns=23055598 late=0 skipped=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 61005923, 16748538, 18377154, 16028384, 17386461, 15166231, 13123385, 13986462, 13654538, 12781077, 12723462, 12579153, 12588077, 13152923, 12424539, 14432615, 13263384, 13070692, 12314231, 11915000, 12047538, 12579462, 12132308, 10750461, 11486539, 11468231, 11028462, 10879308, 11537461, 10728308, 13247615, 11301769, 10653000, 11184692, 11806846, 12054000, 11145384, 11318693, 11366385, 11920923, 11686846, 11601539, 11520693, 12211153, 11370000, 13223154, 12050231, 13096923, 16237231, 15249461, 15190692, 15536462, 15655385, 15715692, 15858385, 15686000, 15278462, 15484770, 16163539, 15390154 ]
+        },
+        {
+          "capture": false,
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=24 triangles=49200",
+            "stage=pose frame=0 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=pose frame=15 center=2230daef border=efd30b5e warm=170950 title=11764 alpha_errors=0",
+            "stage=pose frame=30 center=675b2f00 border=efd30b5e warm=194599 title=11764 alpha_errors=0",
+            "stage=pose frame=45 center=8d03b00c border=efd30b5e warm=205989 title=11764 alpha_errors=0",
+            "stage=pose frame=60 center=fc4e5a3f border=efd30b5e warm=141301 title=11764 alpha_errors=0",
+            "stage=delivery first_us=403016 buffers=6 sync_files=61 stride=1088",
+            "stage=control mode=never center=91cd64a2 border=efd30b5e warm=0 alpha_errors=0",
+            "stage=control mode=always center=cbe4fb2d border=efd30b5e warm=141179 alpha_errors=0",
+            "stage=reader format=RGBA8 size=1080x2400",
+            "stage=control mode=recreated center=fc4e5a3f border=efd30b5e warm=141301 alpha_errors=0",
+            "stage=control mode=moving center=85f46eec border=efd30b5e warm=205995 alpha_errors=0",
+            "stage=cadence hz=30 moving=90 cold_ns=120226769,60518539 p50_ns=16785144 p95_ns=18378930 max_ns=21513768 late=0 skipped=0",
+            "result=gm9446_preview_ok"
+          ],
+          "ready_ns": [ 60384230, 17138077, 16292153, 16298539, 16596385, 15701307, 13446000, 13893154, 13888077, 14213693, 15025539, 12843923, 13583615, 12647231, 11859769, 13304923, 11590000, 11868615, 12404077, 12232308, 12330616, 12530308, 12758846, 12528538, 12919384, 12763308, 12367615, 12568231, 12687000, 12358461, 14149616, 13173539, 12895923, 12932923, 13069385, 12652538, 12644692, 12055693, 11858923, 11856616, 11871154, 12634846, 13283154, 13367462, 12184538, 14561770, 11608230, 13418615, 15662846, 15677077, 15240000, 15278308, 15167000, 15183385, 15599000, 15620153, 15172692, 15201538, 15340461, 15384923 ]
+        }
+      ]
+    }
+  ]
+}

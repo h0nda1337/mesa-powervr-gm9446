@@ -29,6 +29,9 @@
     "retirement_patches": [
       "1104-zink-batch-lookup",
       "1105-zink-window-poll"
+    ],
+    "scene_patches": [
+      "1106-android-app-driver-name"
     ]
   },
   "mesa": {
