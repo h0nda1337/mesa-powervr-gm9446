@@ -1,0 +1,596 @@
+{
+  "schema": 1,
+  "date": "2026-12-23",
+  "build": "CPH2205_11_F.72",
+  "format": "RGBA8",
+  "size": [
+    256,
+    256
+  ],
+  "groups": {
+    "vulkan": {
+      "payload_sha256": "03de3c8b3b19f8130029a93b702b0c5a423ded19e60fd21de16bd8388bc64061",
+      "attempts": [
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=device name=GM9446 type=integrated vendor=0x1010 id=0x24208504 api=4198531 driver=5776728",
+            "stage=targets rgba8=256x256 coherent=1 precise=1",
+            "stage=draw frame=0 samples=65536 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 samples=63500 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 samples=59500 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 samples=55596 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 samples=59532 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 samples=57600 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 samples=55692 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 samples=59436 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 samples=55660 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 samples=51980 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 samples=0 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "result=gm9446_vulkan_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=device name=GM9446 type=integrated vendor=0x1010 id=0x24208504 api=4198531 driver=5776728",
+            "stage=targets rgba8=256x256 coherent=1 precise=1",
+            "stage=draw frame=0 samples=65536 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 samples=63500 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 samples=59500 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 samples=55596 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 samples=59532 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 samples=57600 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 samples=55692 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 samples=59436 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 samples=55660 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 samples=51980 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 samples=0 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "result=gm9446_vulkan_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=device name=GM9446 type=integrated vendor=0x1010 id=0x24208504 api=4198531 driver=5776728",
+            "stage=targets rgba8=256x256 coherent=1 precise=1",
+            "stage=draw frame=0 samples=65536 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 samples=63500 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 samples=59500 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 samples=55596 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 samples=59532 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 samples=57600 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 samples=55692 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 samples=59436 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 samples=55660 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 samples=51980 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 samples=0 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "result=gm9446_vulkan_ok"
+          ]
+        }
+      ]
+    },
+    "zink": {
+      "payload_sha256": "f95f96eeee75f8e76598fcd4fc5f3974faf5eb45bb3e1819e88d5a3f2cf8bc5f",
+      "attempts": [
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=zink renderer=zink (PowerVR Rogue GM9446)",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=zink renderer=zink (PowerVR Rogue GM9446)",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=zink renderer=zink (PowerVR Rogue GM9446)",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=zink renderer=zink (PowerVR Rogue GM9446)",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=zink renderer=zink (PowerVR Rogue GM9446)",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=zink renderer=zink (PowerVR Rogue GM9446)",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        }
+      ]
+    },
+    "stock": {
+      "payload_sha256": "abcaf64103654d2ac75668fde4567b80ad0b88db7073f83d16589c08b69b1d24",
+      "attempts": [
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=stock renderer=PowerVR Rogue GM9446",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=stock renderer=PowerVR Rogue GM9446",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=stock renderer=PowerVR Rogue GM9446",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=stock renderer=PowerVR Rogue GM9446",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=stock renderer=PowerVR Rogue GM9446",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        },
+        {
+          "exit": 0,
+          "removed": true,
+          "events": [
+            "stage=reader format=RGBA8 size=256x256",
+            "stage=pattern driver=stock renderer=PowerVR Rogue GM9446",
+            "stage=draw frame=0 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+            "stage=draw frame=1 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+            "stage=draw frame=2 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+            "stage=draw frame=3 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+            "stage=draw frame=4 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+            "stage=draw frame=5 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+            "stage=draw frame=6 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+            "stage=draw frame=7 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+            "stage=draw frame=8 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+            "stage=draw frame=9 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+            "stage=draw frame=10 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+            "stage=draw frame=11 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+            "stage=draw frame=12 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+            "stage=draw frame=13 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+            "stage=draw frame=14 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+            "stage=draw frame=15 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+            "stage=draw frame=16 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+            "stage=queue buffers=6 sync_files=17 stride=256",
+            "result=gm9446_pattern_ok"
+          ]
+        }
+      ]
+    }
+  },
+  "host": {
+    "implementation": "Lavapipe",
+    "exit": 0,
+    "events": [
+      "stage=device reference=cpu api=4211006",
+      "stage=targets rgba8=256x256 coherent=1 precise=1",
+      "stage=draw frame=0 samples=65536 expected=65536 pixels=65536 mismatches=0 mirrored=65536 crc=e4652bd0",
+      "stage=draw frame=1 samples=63500 expected=63500 pixels=65536 mismatches=0 mirrored=54000 crc=5b76cfee",
+      "stage=draw frame=2 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=42944 crc=d55587ea",
+      "stage=draw frame=3 samples=59500 expected=59500 pixels=65536 mismatches=0 mirrored=32368 crc=9f3c8d50",
+      "stage=draw frame=4 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=37120 crc=1eca5a08",
+      "stage=draw frame=5 samples=55596 expected=55596 pixels=65536 mismatches=0 mirrored=45200 crc=402474e0",
+      "stage=draw frame=6 samples=61488 expected=61488 pixels=65536 mismatches=0 mirrored=58464 crc=5e9b2e59",
+      "stage=draw frame=7 samples=59532 expected=59532 pixels=65536 mismatches=0 mirrored=55104 crc=fb87092c",
+      "stage=draw frame=8 samples=57600 expected=57600 pixels=65536 mismatches=0 mirrored=46080 crc=76ab4d3b",
+      "stage=draw frame=9 samples=55692 expected=55692 pixels=65536 mismatches=0 mirrored=35568 crc=b5b54e1c",
+      "stage=draw frame=10 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=32832 crc=ad41263a",
+      "stage=draw frame=11 samples=59436 expected=59436 pixels=65536 mismatches=0 mirrored=45720 crc=24ab5d1f",
+      "stage=draw frame=12 samples=57536 expected=57536 pixels=65536 mismatches=0 mirrored=51584 crc=d5c400d7",
+      "stage=draw frame=13 samples=55660 expected=55660 pixels=65536 mismatches=0 mirrored=54208 crc=e097cda5",
+      "stage=draw frame=14 samples=53808 expected=53808 pixels=65536 mismatches=0 mirrored=45312 crc=45f31f32",
+      "stage=draw frame=15 samples=51980 expected=51980 pixels=65536 mismatches=0 mirrored=36800 crc=559f7454",
+      "stage=draw frame=16 samples=0 expected=0 pixels=65536 mismatches=0 mirrored=0 crc=b294a95b",
+      "result=cpu_reference_ok"
+    ]
+  },
+  "stock_controls": [
+    {
+      "variant": "immediate",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 1,
+      "wrong": 8880,
+      "crc": "c2f7f6df"
+    },
+    {
+      "variant": "immediate",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 1,
+      "wrong": 10723,
+      "crc": "1fabafca"
+    },
+    {
+      "variant": "finish",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 1,
+      "wrong": 3669,
+      "crc": "e809097f"
+    },
+    {
+      "variant": "disable_scissor_after_draw",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 1,
+      "wrong": 12173,
+      "crc": "6cc5a5ca"
+    },
+    {
+      "variant": "read_before_swap",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 1,
+      "wrong": 322,
+      "crc": "001685c0",
+      "before_swap": 2624,
+      "same_as_previous": 322,
+      "buffers": 1
+    },
+    {
+      "variant": "delay_20ms",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 1,
+      "wrong": 26341,
+      "crc": "5e7a417a",
+      "same_as_previous": 26341,
+      "buffers": 1
+    },
+    {
+      "variant": "retain_one",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 3,
+      "wrong": 63,
+      "crc": "4dbf79af",
+      "same_as_previous": 0,
+      "buffers": 2
+    },
+    {
+      "variant": "rarely",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 1,
+      "wrong": 2985,
+      "crc": "c4de7626",
+      "same_as_previous": 2985,
+      "buffers": 1
+    },
+    {
+      "variant": "rarely_retain_one",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 3,
+      "wrong": 16,
+      "crc": "58490598",
+      "same_as_previous": 0,
+      "buffers": 2
+    },
+    {
+      "variant": "retain_two",
+      "exit": 0,
+      "removed": true,
+      "buffers": 3
+    },
+    {
+      "variant": "retain_two",
+      "exit": 0,
+      "removed": true,
+      "buffers": 3
+    },
+    {
+      "variant": "retain_two",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 7,
+      "wrong": 14,
+      "crc": "33cc4530",
+      "same_as_previous": 0,
+      "buffers": 3
+    },
+    {
+      "variant": "retain_two",
+      "exit": 4,
+      "removed": true,
+      "first_failure": 13,
+      "wrong": 16,
+      "crc": "df7c474f",
+      "same_as_previous": 0,
+      "buffers": 3
+    },
+    {
+      "variant": "retain_five",
+      "exit": 0,
+      "removed": true,
+      "buffers": 6
+    },
+    {
+      "variant": "retain_five",
+      "exit": 0,
+      "removed": true,
+      "buffers": 6
+    },
+    {
+      "variant": "retain_five",
+      "exit": 0,
+      "removed": true,
+      "buffers": 6
+    },
+    {
+      "variant": "retain_five",
+      "exit": 0,
+      "removed": true,
+      "buffers": 6
+    }
+  ]
+}

@@ -14,6 +14,7 @@ Las pruebas usan Mesa 22.1.7 y Vulkan de ColorOS F.72 fuera de pantalla. La demo
 
 | Ruta | Evidencia del 23 de diciembre de 2026 | Alcance |
 | --- | --- | --- |
+| [Un patrón por tres rutas](docs/compare.md) | Vulkan directo, GLES sobre Zink y GLES de fábrica. **255 imágenes**, 16 711 680 píxeles correctos y 2 789 088 muestras contadas por Vulkan. | [15 procesos físicos](data/compare-f72.json) y una referencia independiente de CPU. Incluye los fallos exploratorios de reutilización de búferes. |
 | [Rosa 3D y biblioteca de la app](docs/scene.md) | 24 bits de profundidad. El dibujo inicial se recuperó al recrear la ventana. El peor de los 360 cuadros en movimiento tardó 23,06 ms en la prueba a 30 Hz. | [Siete variantes](data/scene-f72.json). Se midió la entrega al lector, hasta la señal del productor. |
 | [Dos procesos](docs/bridge.md) | 3 pares de procesos × 16 imágenes de **1080 × 2400**. El [control sin reflejo](data/rose-bridge-f72.json) falló por los 999 808 píxeles previstos. | Zink → AHardwareBuffer → EGLImage → GLES del sistema. |
 | [EGL + ventana Android](docs/window.md) | [Original](data/rose-window-f72.json) y [corregida](data/rose-window-recheck-f72.json), cada una con 3 procesos × 8 imágenes de **1080 × 2400**. **124 416 000 píxeles exactos** entre ambas. | Zink, Kopper y Vulkan WSI. Seis búferes distintos por proceso. |
@@ -34,6 +35,8 @@ Zink seguía buscando después de encontrar el lote solicitado y conservaba trab
 ## Cómo se conecta todo
 
 ```text
+rose-vk → Vulkan de ColorOS → imagen RGBA → búfer de lectura y consulta de cobertura
+rose-pattern → GLES en Zink o GLES del sistema → ventana → AImageReader
 rose-preview → librose_panel → EGL / GLES de Mesa → Zink → Vulkan → AImageReader
 rose-bridge → Zink → Vulkan → ventana → AHardwareBuffer → rose-consumer → GLES → ventana
 rose-window → EGL de Mesa → GLES 2 → Zink → Vulkan de ColorOS → ventana → AImageReader
@@ -51,6 +54,7 @@ Consulta el [perfil Vulkan reducido](data/cph2205-f72.json) y ejecuta las [prueb
 
 ```sh
 python3 tools/vk_caps.py
+python3 -B tools/vulkan_check.py data/compare-f72.json
 python3 -B tools/preview.py data/scene-f72.json --png docs/rose-f72.png
 python3 -B tools/pace.py data/pace/fixed
 python3 -B -m unittest discover -s tests -v
@@ -68,6 +72,7 @@ La compilación y el cálculo de la huella son locales. La ejecución en el tel�
 ## Material del proyecto
 
 - [Compilación, herramientas y artefactos](docs/build.md)
+- [Comparar Vulkan, Zink y GLES con la misma imagen](docs/compare.md)
 - [Rosa 3D, mediciones y APK de prueba](docs/scene.md)
 - [Dos procesos y un búfer compartido entre Mesa y GLES](docs/bridge.md)
 - [Ventana de Android, entrega de búferes y sincronización](docs/window.md)

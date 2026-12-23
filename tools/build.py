@@ -74,7 +74,8 @@ def build(args):
     pace = args.target in ("pace", "all")
     bridge = args.target in ("bridge", "all")
     scene = args.target in ("scene", "all")
-    window = args.target == "window" or pace or bridge
+    compare = args.target in ("compare", "all")
+    window = args.target == "window" or pace or bridge or compare
     if args.baseline and args.target not in ("window", "pace"):
         raise SystemExit("--baseline only applies to the window and pace comparisons")
     pvr = args.target in ("pvr", "all")
@@ -148,6 +149,13 @@ def build(args):
             run([sys.executable, ROOT / "tools/egl_bundle.py", ndk, window_dir, package, "--bridge"],
                 out, host)
             artifacts.extend(sorted(package.iterdir()))
+        if compare:
+            run([sys.executable, "-B", ROOT / "tools/build_vk.py", ndk, out / "rose-vk"], out, host)
+            package = out / "rose-pattern"
+            run([sys.executable, "-B", ROOT / "tools/egl_bundle.py", ndk, window_dir, package, "--pattern"],
+                out, host)
+            artifacts.extend(sorted(package.iterdir()))
+            artifacts.extend([out / "rose-pattern-stock", out / "rose-vk"])
     if scene:
         scene_dir = compile_tree("android-scene", "scene", config="android-window")
         package = out / "rose-preview"
@@ -181,7 +189,7 @@ def build(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=("zink", "egl", "window", "pace", "bridge", "scene",
+    parser.add_argument("target", choices=("zink", "egl", "window", "pace", "bridge", "scene", "compare",
                                            "pvr", "zink-modern", "all"))
     parser.add_argument("--ndk", type=Path, required=True)
     parser.add_argument("--baseline", action="store_true",

@@ -45,6 +45,7 @@ Ejecuta los comandos siguientes desde la raíz del repositorio. El archivo [sour
 
 ```sh
 python tools/build.py window --ndk "$ANDROID_NDK_ROOT" --out out/window --fetch -j 4
+python tools/build.py compare --ndk "$ANDROID_NDK_ROOT" --out out/compare --fetch -j 4
 python tools/build.py scene --ndk "$ANDROID_NDK_ROOT" --out out/scene --fetch -j 4
 python tools/build.py pace --ndk "$ANDROID_NDK_ROOT" --out out/pace --fetch -j 4
 python tools/build.py bridge --ndk "$ANDROID_NDK_ROOT" --out out/handoff --fetch -j 4
@@ -61,6 +62,7 @@ python tools/build.py all --ndk "$ANDROID_NDK_ROOT" --out out/full --fetch -j 4
 
 | Objetivo | Artefactos relativos a `--out` | Uso |
 | --- | --- | --- |
+| `compare` | `rose-vk`, `rose-pattern/`, `rose-pattern-stock` y `rose-window/` | [Comparación de tres rutas](compare.md) con un único patrón y un control sin dibujo. El NDK aporta `glslc` y `spirv-val`. |
 | `scene` | `rose-preview/` | [Escena de 49 200 triángulos](scene.md). Cinco bibliotecas para la actividad y un ejecutable de prueba. El empaquetado del APK es opcional y separado. |
 | `window` | `rose-window/` | Cinco archivos para la [prueba de ventana de Android](window.md) a 1080 × 2400. |
 | `bridge` | `rose-bridge/`, `rose-window/` | [Paso de un búfer gráfico entre dos procesos](bridge.md). La carpeta de prueba incluye el consumidor GLES del sistema. |
@@ -70,7 +72,7 @@ python tools/build.py all --ndk "$ANDROID_NDK_ROOT" --out out/full --fetch -j 4
 | `zink-modern` | `android-zink/src/gallium/targets/dri/libgallium_dri.so`, `android-zink/src/egl/libEGL.so`, `android-zink/src/mesa/glapi/es2api/libGLESv2.so` | Referencia de compilación de Mesa 26.3.3. Incompatible con dos requisitos de Zink en F.72. |
 | `pvr` | `host-build/`, `rose-usc/`, `android-pvr/src/imagination/vulkan/libvulkan_powervr_mesa.so` | Herramientas nativas, programa USC y biblioteca experimental con inicialización GM9446 bloqueada. |
 
-La instalación de libdrm se limita al prefijo privado `android-prefix/` de cada compilación. Los argumentos exactos de Meson están en [config](../config). El generador extrae un segundo árbol en `window-src/` para los parches de ventana. Así se conserva la configuración original del pbuffer. Los objetivos modernos usan cabeceras y bibliotecas auxiliares de compilación de Android. Nunca copies esos auxiliares al teléfono. El ejecutor admite las pruebas de Mesa 22.1.7 y el control GLES de fábrica.
+La instalación de libdrm se limita al prefijo privado `android-prefix/` de cada compilación. Los argumentos exactos de Meson están en [config](../config). El generador extrae un segundo árbol en `window-src/` para los parches de ventana. Así se conserva la configuración original del pbuffer. Los objetivos modernos usan cabeceras y bibliotecas auxiliares de compilación de Android. Nunca copies esos auxiliares al teléfono. El ejecutor admite las pruebas de Mesa 22.1.7, los controles GLES de fábrica y el [ejecutable Vulkan directo](compare.md).
 
 Las compilaciones normales de ventana incluyen los cambios 1104 y 1105 para recuperar los lotes terminados. Para reproducir la referencia con las mismas fuentes, añade `--baseline` a `pace` o `window` y elige otro directorio vacío. La referencia conserva muchos recursos durante la secuencia. Limita su uso al ensayo corto documentado.
 

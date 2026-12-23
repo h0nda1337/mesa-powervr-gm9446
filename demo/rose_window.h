@@ -18,6 +18,24 @@ static ANativeWindow *window;
 static uint64_t buffer_ids[8];
 static unsigned buffers, sync_files, row_stride;
 
+#ifdef ROSE_HELD_IMAGES
+/* Only the stock GLES small-pattern test uses this bounded reader history.
+ * CPU locks and fences are released in the same iteration as before. */
+enum { READER_LIMIT = ROSE_HELD_IMAGES + 1 };
+static AImage *held_images[ROSE_HELD_IMAGES];
+static void
+release_held_images(void)
+{
+   for (unsigned i = 0; i < ROSE_HELD_IMAGES; ++i) {
+      if (held_images[i])
+         AImage_delete(held_images[i]);
+      held_images[i] = NULL;
+   }
+}
+#else
+enum { READER_LIMIT = 3 };
+#endif
+
 struct delivery_times {
    uint64_t acquired, ready;
 };
@@ -36,7 +54,7 @@ open_reader(void)
 {
    media_status_t status =
       AImageReader_newWithUsage(WIDTH, HEIGHT, AIMAGE_FORMAT_RGBA_8888,
-                                AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, 3, &reader);
+                                AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, READER_LIMIT, &reader);
    if (status != AMEDIA_OK || !reader) {
       fprintf(stderr, "stage=reader error=%d\n", status);
       return 0;
@@ -132,6 +150,15 @@ done:
    if (fence >= 0)
       close(fence);
    /* The hardware buffer is borrowed from this image. */
+#ifdef ROSE_HELD_IMAGES
+   if (ok && image) {
+      unsigned index = frame % ROSE_HELD_IMAGES;
+      if (held_images[index])
+         AImage_delete(held_images[index]);
+      held_images[index] = image;
+      image = NULL;
+   }
+#endif
    if (image)
       AImage_delete(image);
    return ok;

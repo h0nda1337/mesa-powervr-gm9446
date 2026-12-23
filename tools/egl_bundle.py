@@ -21,12 +21,14 @@ def bundle(ndk, build, output, mode="egl"):
     tools = ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin"
     window = mode != "egl"
     unit = {"egl": "rose_egl.c", "window": "rose_egl.c",
-            "pace": "rose_pace.c", "bridge": "rose_bridge.c"}[mode]
+            "pace": "rose_pace.c", "bridge": "rose_bridge.c", "pattern": "rose_pattern.c"}[mode]
     output.mkdir(parents=True, exist_ok=False)
     for name, relative in INPUTS.items():
         shutil.copyfile(build / relative, output / name)
     program = output / ("rose-" + mode)
     extra = ["-DROSE_ANDROID_WINDOW", "-lmediandk", "-landroid"] if window else []
+    if mode == "pattern":
+        extra.append("-lz")
     public = PUBLIC | ({"libandroid.so", "libmediandk.so"} if window else set())
     cc = [tools / "aarch64-linux-android31-clang", "-std=gnu11", "-O2",
           "-Wall", "-Wextra", "-Werror", ROOT / "demo" / unit]
@@ -47,18 +49,21 @@ def bundle(ndk, build, output, mode="egl"):
         if window and name == program.name and not {"libmediandk.so", "libandroid.so"} <= deps:
             raise SystemExit("Missing Android image reader APIs")
         print(f"{name} | {', '.join(sorted(deps))}")
-    if mode in ("pace", "bridge"):
+    if mode in ("pace", "bridge", "pattern"):
         # Separate ELF. The control and consumer use only the system libraries.
-        control = output.with_name("rose-pace-stock") if mode == "pace" else output / "rose-consumer"
-        macro = "-DROSE_SYSTEM_GLES" if mode == "pace" else "-DROSE_CONSUMER"
+        paired = mode != "bridge"
+        control = output.with_name(f"rose-{mode}-stock") if paired else output / "rose-consumer"
+        macro = "-DROSE_SYSTEM_GLES" if paired else "-DROSE_CONSUMER"
         if control.exists():
             raise SystemExit("Use a fresh output directory for the stock control")
         subprocess.run([*cc, macro, "-o", control, "-lEGL", "-lGLESv2",
-                        "-lmediandk", "-landroid"], check=True)
+                        "-lmediandk", "-landroid", *(["-lz"] if mode == "pattern" else [])], check=True)
         subprocess.run([tools / "llvm-strip", "--strip-unneeded", control], check=True)
         info = subprocess.check_output([tools / "llvm-readelf", "-d", control], text=True)
         deps = set(re.findall(r"Shared library: \[([^\]]+)\]", info))
         system = {"libEGL.so", "libGLESv2.so", "libmediandk.so", "libandroid.so"}
+        if mode == "pattern":
+            system.add("libz.so")
         if not system <= deps or deps - system - {"libc.so", "libm.so", "libdl.so"}:
             raise SystemExit(f"Stock control dependencies: {sorted(deps)}")
         print(f"{control.name} | {', '.join(sorted(deps))}")
@@ -70,7 +75,7 @@ if __name__ == "__main__":
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
     variant = parser.add_mutually_exclusive_group()
-    for mode in ("window", "pace", "bridge"):
+    for mode in ("window", "pace", "bridge", "pattern"):
         variant.add_argument("--" + mode, dest="mode", action="store_const", const=mode)
     parser.set_defaults(mode="egl")
     args = parser.parse_args()

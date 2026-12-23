@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pace
 import preview
+import vulkan_check
 
 
 def adb(*args, check=True, seconds=12):
@@ -46,7 +47,7 @@ def single_stock_device():
 def payload(binary):
     egl = binary.is_dir()
     if egl:
-        demos = ("rose-egl", "rose-window", "rose-pace", "rose-bridge", "rose-preview")
+        demos = ("rose-egl", "rose-window", "rose-pace", "rose-bridge", "rose-preview", "rose-pattern")
         programs = [p for p in demos if (binary / p).is_file()]
         if len(programs) != 1:
             raise RuntimeError("Expected exactly one EGL demo in the directory")
@@ -57,8 +58,8 @@ def payload(binary):
         if programs[0] == "rose-preview":
             names += ("librose_panel.so",)
         sources = {name: binary / name for name in names}
-    elif binary.name == "rose-pace-stock":
-        sources = {"rose-pace-stock": binary}
+    elif binary.name in ("rose-pace-stock", "rose-pattern-stock", "rose-vk"):
+        sources = {binary.name: binary}
     else:
         sources = {"rose-zink": binary}
     hashes = {}
@@ -66,8 +67,14 @@ def payload(binary):
         buf = path.read_bytes()
         if buf[:6] != b"\x7fELF\x02\x01" or buf[16:20] != b"\x03\x00\xb7\x00":
             raise RuntimeError("Expected arm64 ELF for " + name)
-        if name in ("rose-zink", "zink_dri.so", "libzink_dri.so") and b"libvulkan.so\0" not in buf:
+        if name in ("rose-zink", "rose-vk", "zink_dri.so", "libzink_dri.so") and b"libvulkan.so\0" not in buf:
             raise RuntimeError("Missing Vulkan loader")
+        if name == "rose-vk":
+            required = (b"gm9446_vulkan_ok", b"libz.so\0", b"vkCmdDraw\0", b"vkCmdCopyImageToBuffer\0",
+                        b"vkGetQueryPoolResults\0", b"PowerVR Rogue GM9446")
+            if (not all(label in buf for label in required) or
+                    any(label in buf for label in (b"cpu_reference_ok", b"libEGL", b"libGLES"))):
+                raise RuntimeError("Expected the direct Android Vulkan test")
         if name == "rose-zink" and b"gm9446_zink_readback_ok" not in buf:
             raise RuntimeError("Wrong executable")
         if name == "rose-egl" and b"gm9446_egl_gles_ok" not in buf:
@@ -81,13 +88,17 @@ def payload(binary):
                 raise RuntimeError("Wrong native scene library")
         if name == "rose-preview" and (b"librose_panel.so\0" not in buf or b"libz.so\0" not in buf):
             raise RuntimeError("Preview must use the app renderer and zlib")
-        if name in ("rose-pace", "rose-pace-stock", "rose-bridge", "rose-consumer", "rose-preview"):
-            marker = {"rose-preview": b"gm9446_preview_ok", "rose-bridge": b"gm9446_bridge_ok",
+        if name in ("rose-pattern", "rose-pattern-stock") and b"libz.so\0" not in buf:
+            raise RuntimeError("Expected zlib for the image checksum")
+        if name in ("rose-pace", "rose-pace-stock", "rose-bridge", "rose-consumer", "rose-preview",
+                    "rose-pattern", "rose-pattern-stock"):
+            marker = {"rose-pattern": b"gm9446_pattern_ok", "rose-pattern-stock": b"gm9446_pattern_ok",
+                      "rose-preview": b"gm9446_preview_ok", "rose-bridge": b"gm9446_bridge_ok",
                       "rose-consumer": b"gm9446_consumer_ok"}.get(name, b"gm9446_pace_ok")
             if (marker not in buf or b"libmediandk.so\0" not in buf or
                     b"libandroid.so\0" not in buf):
                 raise RuntimeError("Wrong Android test executable")
-            direct = name in ("rose-pace-stock", "rose-consumer")
+            direct = name in ("rose-pace-stock", "rose-pattern-stock", "rose-consumer")
             for library in (b"libEGL", b"libGLESv2"):
                 if ((library + b".so\0" in buf) != direct or
                         (library + b"_rose.so\0" in buf) == direct):
@@ -215,6 +226,12 @@ def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
                 raise RuntimeError(str(exc)) from None
             trace["sha256"] = fingerprint
             pace.report([trace])
+        elif program in ("rose-pattern", "rose-pattern-stock"):
+            if not vulkan_check.complete_window(out, rc, stock=not egl):
+                raise RuntimeError("Incomplete pattern or unexpected EGL backend")
+        elif program == "rose-vk":
+            if not vulkan_check.complete(out, rc):
+                raise RuntimeError("Incomplete Vulkan rendering or sample counts")
         elif program == "rose-bridge":
             if not complete_bridge(out, rc):
                 raise RuntimeError("Incomplete hardware buffer handoff")
@@ -245,7 +262,7 @@ def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("binary", type=Path, help="trusted rose-zink or rose-pace-stock file or EGL demo directory")
+    parser.add_argument("binary", type=Path, help="trusted standalone test or private EGL demo directory")
     parser.add_argument("--upload-first", action="store_true", help="reverse the two rose-pace phases")
     parser.add_argument("--trace", type=Path, help="new local file for a verified rose-pace timing trace")
     parser.add_argument("--capture", type=Path, help="new PNG from rose-preview's own off-display buffer")
