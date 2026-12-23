@@ -1,0 +1,166 @@
+{
+  "scope": "Instrumented private builds. Separate from release timing traces.",
+  "device": "CPH2205_11_F.72",
+  "requests": 70,
+  "allocation_bytes": 10371072,
+  "copy_bytes": 10368000,
+  "mean_samples": 60,
+  "measurements": [
+    {
+      "case": "baseline",
+      "sha256": "35e058b75217d596062ea69743c68047feb31e5f1afcfa71490bcaf2d536c522",
+      "checks": [
+        {
+          "request": 3,
+          "queued_batches": 68,
+          "pool_hits": 1
+        },
+        {
+          "request": 10,
+          "queued_batches": 75,
+          "pool_hits": 2
+        },
+        {
+          "request": 20,
+          "queued_batches": 85,
+          "pool_hits": 2
+        },
+        {
+          "request": 45,
+          "queued_batches": 110,
+          "pool_hits": 2
+        },
+        {
+          "request": 70,
+          "queued_batches": 135,
+          "pool_hits": 2
+        }
+      ],
+      "texture_us": {
+        "probe": "mean_us",
+        "map": 8523,
+        "copy": 5004,
+        "release": 1089,
+        "slowmap": 60,
+        "peakmap": 23502
+      }
+    },
+    {
+      "case": "lookup",
+      "sha256": "f67c47aa6ce82bad396c64e351a3abb5fc85261d196ef2757cb07ab67e2c0cf4",
+      "checks": [
+        {
+          "request": 3,
+          "queued_batches": 2,
+          "pool_hits": 1
+        },
+        {
+          "request": 10,
+          "queued_batches": 9,
+          "pool_hits": 2
+        },
+        {
+          "request": 20,
+          "queued_batches": 8,
+          "pool_hits": 9
+        },
+        {
+          "request": 45,
+          "queued_batches": 11,
+          "pool_hits": 32
+        },
+        {
+          "request": 70,
+          "queued_batches": 3,
+          "pool_hits": 57
+        }
+      ],
+      "texture_us": {
+        "probe": "mean_us",
+        "map": 2063,
+        "copy": 3688,
+        "release": 151,
+        "slowmap": 5,
+        "peakmap": 26853
+      }
+    },
+    {
+      "case": "lookup_poll",
+      "sha256": "8f2692d1de74b2726d6e280098b45d027ce8d3d491ad40242b8a0704295953c2",
+      "checks": [
+        {
+          "request": 3,
+          "queued_batches": 3,
+          "pool_hits": 1
+        },
+        {
+          "request": 10,
+          "queued_batches": 3,
+          "pool_hits": 5
+        },
+        {
+          "request": 20,
+          "queued_batches": 3,
+          "pool_hits": 15
+        },
+        {
+          "request": 45,
+          "queued_batches": 3,
+          "pool_hits": 40
+        },
+        {
+          "request": 70,
+          "queued_batches": 3,
+          "pool_hits": 65
+        }
+      ],
+      "texture_us": {
+        "probe": "mean_us",
+        "map": 1065,
+        "copy": 3108,
+        "release": 84,
+        "slowmap": 0,
+        "peakmap": 2061
+      }
+    },
+    {
+      "case": "lookup_poll_upload_first",
+      "sha256": "8f2692d1de74b2726d6e280098b45d027ce8d3d491ad40242b8a0704295953c2",
+      "checks": [
+        {
+          "request": 3,
+          "queued_batches": 1,
+          "pool_hits": 0
+        },
+        {
+          "request": 10,
+          "queued_batches": 3,
+          "pool_hits": 4
+        },
+        {
+          "request": 20,
+          "queued_batches": 3,
+          "pool_hits": 14
+        },
+        {
+          "request": 45,
+          "queued_batches": 3,
+          "pool_hits": 39
+        },
+        {
+          "request": 70,
+          "queued_batches": 3,
+          "pool_hits": 64
+        }
+      ],
+      "texture_us": {
+        "probe": "mean_us",
+        "map": 1043,
+        "copy": 3270,
+        "release": 80,
+        "slowmap": 0,
+        "peakmap": 2054
+      }
+    }
+  ]
+}

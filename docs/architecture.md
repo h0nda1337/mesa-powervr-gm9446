@@ -2,7 +2,7 @@
 
 ## Dos rutas que responden preguntas distintas
 
-La primera ruta prueba si [Zink](https://docs.mesa3d.org/drivers/zink.html) puede traducir operaciones de OpenGL a Vulkan en este móvil. Las tres pruebas físicas usan el cargador Vulkan del sistema y el controlador de ColorOS. La segunda explora el [controlador PowerVR de Mesa](https://docs.mesa3d.org/drivers/powervr.html) y su compilador PCO. Esta última todavía se limita al equipo de compilación.
+La primera ruta prueba si [Zink](https://docs.mesa3d.org/drivers/zink.html) puede traducir operaciones de OpenGL a Vulkan en este móvil. Las pruebas físicas de Mesa usan el cargador Vulkan del sistema y el controlador de ColorOS. La segunda explora el [controlador PowerVR de Mesa](https://docs.mesa3d.org/drivers/powervr.html) y su compilador PCO. Esta última todavía se limita al equipo de compilación.
 
 ```text
 CPH2205 con ColorOS F.72
@@ -58,6 +58,8 @@ El [manifiesto de fuentes](../config/sources.json) fija la secuencia. Los modos 
 | [1010](../patches/1010-egl-linux-fences.patch) | Usa las funciones Linux de sincronización de Mesa en la compilación sin plataforma Android. El NDK usado no exporta `sync_wait` como símbolo público. |
 
 En EGL, [egl_bundle.py](../tools/egl_bundle.py) valida las dependencias ELF de los cinco archivos. Las dependencias externas directas admitidas para el pbuffer son `libc`, `libdl`, `libm`, `liblog`, `libz` y `libvulkan`. El [objetivo de ventana](window.md) aplica también los parches 1101 a 1103 y admite `libandroid` y `libmediandk`. La selección del módulo Zink y la ruta de las bibliotecas privadas se restringen al proceso de prueba. Las demos fijan `GALLIUM_THREAD=0` para reducir las variables del experimento. Los [resultados](results.md) explican por qué ese ajuste por sí solo fue insuficiente.
+
+En la compilación actual de ventana se agregan [1104](../patches/1104-zink-batch-lookup.patch) y [1105](../patches/1105-zink-window-poll.patch) para recuperar lotes completados. El [informe de medición](pacing.md) incluye la variante anterior, el control con GLES de fábrica y la compilación corregida. El objetivo `pace` utiliza dos binarios independientes construidos a partir del mismo código. El de fábrica se ejecuta sin cargar las bibliotecas privadas.
 
 ## PowerVR nativo
 

@@ -71,7 +71,10 @@ def build(args):
         raise SystemExit("Keep the download cache outside the output directory")
     legacy = args.target in ("zink", "all")
     egl = args.target in ("egl", "all")
-    window = args.target in ("window", "all")
+    pace = args.target in ("pace", "all")
+    window = args.target == "window" or pace
+    if args.baseline and args.target not in ("window", "pace"):
+        raise SystemExit("--baseline only applies to the window and pace comparisons")
     pvr = args.target in ("pvr", "all")
     modern = args.target in ("zink-modern", "all")
     want = ["libdrm"] + (["legacy"] if legacy or egl or window else [])
@@ -92,7 +95,8 @@ def build(args):
     if window:
         # Keep WSI experiments separate from the known-good pbuffer tree.
         opts = SOURCES["legacy"]
-        window_src = dict(opts, patches=opts["patches"] + opts["window_patches"])
+        retirement = [] if args.baseline else opts["retirement_patches"]
+        window_src = dict(opts, patches=opts["patches"] + opts["window_patches"] + retirement)
         sources["window"] = prepare(window_src, archives["legacy"], out / "window-src", host)
     prefix = out / "android-prefix"
     ini = out / "aarch64.ini"
@@ -125,6 +129,12 @@ def build(args):
         run([sys.executable, ROOT / "tools/egl_bundle.py", ndk, window_dir, package, "--window"],
             out, host)
         artifacts.extend(sorted(package.iterdir()))
+        if pace:
+            package = out / "rose-pace"
+            run([sys.executable, ROOT / "tools/egl_bundle.py", ndk, window_dir, package, "--pace"],
+                out, host)
+            artifacts.extend(sorted(package.iterdir()))
+            artifacts.append(out / "rose-pace-stock")
     if modern:
         modern_dir = compile_tree("android-zink", "mesa")
         artifacts.extend(modern_dir / f for f in (
@@ -153,8 +163,10 @@ def build(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=("zink", "egl", "window", "pvr", "zink-modern", "all"))
+    parser.add_argument("target", choices=("zink", "egl", "window", "pace", "pvr", "zink-modern", "all"))
     parser.add_argument("--ndk", type=Path, required=True)
+    parser.add_argument("--baseline", action="store_true",
+                        help="build the pre-retirement window or pace control in a separate tree")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache", type=Path, default=ROOT / "cache")
     parser.add_argument("--fetch", action="store_true", help="download missing source archives")

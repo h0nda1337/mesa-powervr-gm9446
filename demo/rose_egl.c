@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "rose_shader.h"
 
 static const GLubyte texels[4][4] = {
    {0x03, 0x01, 0x00, 0xff}, {0x80, 0x32, 0x19, 0xff},
@@ -20,6 +21,22 @@ static const GLubyte alternate[4][4] = {
    {0x15, 0x09, 0x03, 0xff}, {0x46, 0x1a, 0x0b, 0xff},
    {0x66, 0x27, 0x12, 0xff}, {0xc3, 0xaa, 0xa0, 0xff}
 };
+static void
+check_pixels(const void *memory, unsigned stride, unsigned frame, unsigned *mismatch)
+{
+   /* Android stores the top row first. Compare the active region directly
+    * in the borrowed buffer. Row padding is not part of the frame. */
+   const GLubyte (*palette)[4] = frame >= 4 ? alternate : texels;
+   for (unsigned y = 0; y < HEIGHT; ++y) {
+      const uint8_t *row = (const uint8_t *)memory + (size_t)y * stride * 4;
+      for (unsigned x = 0; x < WIDTH; ++x) {
+         unsigned q = (x >= WIDTH / 2) + 2 * (y < HEIGHT / 2);
+         if (memcmp(row + 4 * x, palette[q ^ (frame % 4)], 4))
+            ++*mismatch;
+      }
+   }
+}
+
 #include "rose_window.h"
 #define FRAME_COUNT 8
 #define FRAME_TYPE "window"
@@ -29,26 +46,6 @@ static GLubyte pixels[NPIXELS][4];
 #define FRAME_COUNT 4
 #define FRAME_TYPE "gles"
 #endif
-
-static GLuint
-shader(GLenum type, const char *source)
-{
-   GLuint id = glCreateShader(type);
-   if (!id)
-      return 0;
-   glShaderSource(id, 1, &source, NULL);
-   glCompileShader(id);
-   GLint compiled = GL_FALSE;
-   glGetShaderiv(id, GL_COMPILE_STATUS, &compiled);
-   if (!compiled) {
-      char log[512] = {0};
-      glGetShaderInfoLog(id, sizeof(log), NULL, log);
-      fprintf(stderr, "stage=shader type=0x%x error=%s\n", type, log);
-      glDeleteShader(id);
-      return 0;
-   }
-   return id;
-}
 
 static int
 exercise(void)
@@ -135,7 +132,7 @@ exercise(void)
       unsigned mismatch = 0;
 #ifdef ROSE_ANDROID_WINDOW
       if (!eglSwapBuffers(eglGetCurrentDisplay(), eglGetCurrentSurface(EGL_DRAW)) ||
-          !read_window(frame, &mismatch))
+          !read_window(frame, &mismatch, NULL))
          goto done;
 #else
       glFinish();

@@ -1,0 +1,26 @@
+diff --git a/src/gallium/drivers/zink/zink_batch.c b/src/gallium/drivers/zink/zink_batch.c
+--- a/src/gallium/drivers/zink/zink_batch.c
++++ b/src/gallium/drivers/zink/zink_batch.c
+@@ -280,8 +280,20 @@
+       bs = util_dynarray_pop(&ctx->free_batch_states, struct zink_batch_state*);
+    if (!bs && ctx->batch_states) {
+       /* states are stored sequentially, so if the first one doesn't work, none of them will */
+-      if (zink_screen_check_last_finished(screen, ctx->batch_states->fence.batch_id) ||
+-          find_unused_state(ctx->batch_states)) {
++      struct zink_batch_state *oldest = ctx->batch_states;
++      bool ready = zink_screen_check_last_finished(screen, oldest->fence.batch_id) ||
++                   find_unused_state(oldest);
++#ifdef ROSE_ANDROID_WINDOW
++      /* Presenting to a reader doesn't finish the GL fence on the CPU.
++       * Before creating another batch, poll only the oldest submitted one
++       * without blocking. Keep the newest fence for stream ordering. */
++      if (!ready && !ctx->have_timelines && ctx->batch_states_count > 1 &&
++          screen->info.props.vendorID == 0x1010 && screen->info.props.deviceID == 0x24208504 &&
++          p_atomic_read(&oldest->fence.submitted) &&
++          (!screen->threaded || util_queue_fence_is_signalled(&oldest->flush_completed)))
++         ready = zink_check_batch_completion(ctx, oldest->fence.batch_id, true);
++#endif
++      if (ready) {
+          bs = ctx->batch_states;
+          pop_batch_state(ctx);
+       }

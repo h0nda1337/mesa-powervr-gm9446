@@ -25,6 +25,10 @@
       "1101-kopper-android-surface",
       "1102-egl-android-window",
       "1103-zink-swapchain-framebuffer"
+    ],
+    "retirement_patches": [
+      "1104-zink-batch-lookup",
+      "1105-zink-window-poll"
     ]
   },
   "mesa": {

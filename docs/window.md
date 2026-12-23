@@ -2,6 +2,8 @@
 
 **Resultado físico del 23 de diciembre de 2026.** Tres ejecuciones independientes en el CPH2205, cada una con ocho imágenes distintas de 1080 × 2400. El lector de Android entregó **24 imágenes y 62 208 000 píxeles RGBA8 sin una sola diferencia**. Se usó el sistema de fábrica ColorOS F.72. El [registro filtrado](../data/rose-window-f72.json) contiene la huella, el contexto y una salida representativa. Las tres salidas fueron idénticas.
 
+**Repetición con el cambio de gestión de lotes.** Después de incorporar [1104 y 1105](pacing.md) se repitió la secuencia en otros tres procesos. Una compilación incremental y dos ejecuciones de la compilación limpia dieron [los mismos resultados](../data/rose-window-recheck-f72.json) con la nueva huella del paquete. Hubo 24 imágenes adicionales y 62 208 000 comparaciones exactas. El ejecutable de referencia se obtiene con `--baseline`.
+
 ## Qué se puso a prueba
 
 En la [prueba anterior](results.md) la aplicación leía sus propios píxeles con `glReadPixels`. Aquí la CPU comprueba un búfer entregado por el consumidor de Android tras la presentación de la imagen. El productor y el consumidor comparten proceso. La ventana permanece fuera del panel.

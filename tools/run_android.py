@@ -3,10 +3,13 @@
 """Run one local Mesa demo on a single authorized stock CPH2205."""
 import argparse
 import hashlib
+import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+import pace
 
 
 def adb(*args, check=True, seconds=12):
@@ -42,11 +45,13 @@ def single_stock_device():
 def payload(binary):
     egl = binary.is_dir()
     if egl:
-        programs = [p for p in ("rose-egl", "rose-window") if (binary / p).is_file()]
+        programs = [p for p in ("rose-egl", "rose-window", "rose-pace") if (binary / p).is_file()]
         if len(programs) != 1:
             raise RuntimeError("Expected exactly one EGL demo in the directory")
         names = (programs[0], "libglapi.so", "libEGL_rose.so", "libGLESv2_rose.so", "zink_dri.so")
         sources = {name: binary / name for name in names}
+    elif binary.name == "rose-pace-stock":
+        sources = {"rose-pace-stock": binary}
     else:
         sources = {"rose-zink": binary}
     hashes = {}
@@ -62,12 +67,21 @@ def payload(binary):
             raise RuntimeError("Wrong executable")
         if name == "rose-window" and (b"gm9446_window_ok" not in buf or b"libmediandk.so\0" not in buf):
             raise RuntimeError("Wrong Android window executable")
+        if name in ("rose-pace", "rose-pace-stock"):
+            if (b"gm9446_pace_ok" not in buf or b"libmediandk.so\0" not in buf or
+                    b"libandroid.so\0" not in buf):
+                raise RuntimeError("Wrong pacing executable")
+            direct = name == "rose-pace-stock"
+            for library in (b"libEGL", b"libGLESv2"):
+                if ((library + b".so\0" in buf) != direct or
+                        (library + b"_rose.so\0" in buf) == direct):
+                    raise RuntimeError("Unexpected EGL or GLES backend")
         hashes[name] = hashlib.sha256(buf).hexdigest()
     if egl:
         lines = "".join(f"{hashes[k]}  {k}\n" for k in sorted(hashes))
         fingerprint = hashlib.sha256(lines.encode()).hexdigest()
     else:
-        fingerprint = hashes["rose-zink"]
+        fingerprint = next(iter(hashes.values()))
     return sources, hashes, fingerprint
 
 
@@ -106,17 +120,23 @@ def complete_readback(egl, output, status, window=False):
     return [s for s in output.splitlines() if s.startswith(("stage=", "result="))] == expected
 
 
-def run(binary, sha256):
+def run(binary, sha256, upload_first=False, trace_file=None):
     sources, hashes, fingerprint = payload(binary)
     if fingerprint != sha256:
         raise RuntimeError("Local SHA-256 mismatch")
     egl = binary.is_dir()
+    timing = "rose-pace" in sources or "rose-pace-stock" in sources
+    if (upload_first or trace_file is not None) and not timing:
+        raise RuntimeError("Timing options require a rose-pace payload")
+    if trace_file is not None and (trace_file.exists() or not trace_file.parent.is_dir()):
+        raise RuntimeError("Use a new local trace file in an existing directory")
     serial, shell = single_stock_device()
     folder = shell("toybox", "mktemp", "-d", "-p", "/data/local/tmp", "rose-zink.XXXXXXXX")[1]
     if not re.fullmatch(r"/data/local/tmp/rose-zink\.[a-zA-Z0-9]{6,12}", folder):
         raise RuntimeError("Unexpected temporary directory. Nothing uploaded.")
     window = "rose-window" in sources
-    program = "rose-window" if window else "rose-egl" if egl else "rose-zink"
+    program = next(iter(sources))
+    flags = ["--upload-first"] if upload_first else []
     paths = {name: folder + "/" + name for name in sources}
     try:
         for name, source in sources.items():
@@ -127,15 +147,27 @@ def run(binary, sha256):
         shell("chmod", "700", paths[program])
         print("stock=CPH2205_11_F.72 sha256=" + sha256, flush=True)
         env = ["env", "LD_LIBRARY_PATH=" + folder] if egl else []
-        rc, out, err = shell("toybox", "timeout", "-k", "3", "45", *env, paths[program],
+        rc, out, err = shell("toybox", "timeout", "-k", "3", "45", *env, paths[program], *flags,
                              seconds=60, check=False)
-        print(out)
+        if timing:
+            print("\n".join(s for s in out.splitlines() if s.startswith(("stage=", "result="))))
+        else:
+            print(out)
         if err:
             print(err, file=sys.stderr)
         if rc >= 0xffffff80:  # Older Windows adb sign-extends shell exit bytes.
             rc &= 255
         print(f"process_exit={rc}")
-        if not complete_readback(egl, out, rc, window):
+        if timing:
+            if rc:
+                raise RuntimeError("Timing process failed")
+            try:
+                trace = pace.parse(out, "zink" if egl else "stock", upload_first)
+            except ValueError as exc:
+                raise RuntimeError(str(exc)) from None
+            trace["sha256"] = fingerprint
+            pace.report([trace])
+        elif not complete_readback(egl, out, rc, window):
             raise RuntimeError("No complete GM9446 readback")
     finally:
         try:
@@ -146,11 +178,17 @@ def run(binary, sha256):
         except RuntimeError:
             raise RuntimeError("Could not confirm cleanup of " + folder) from None
         print("temporary_directory_removed=yes")
+    if trace_file is not None:
+        with trace_file.open("x", encoding="utf-8", newline="\n") as fp:
+            json.dump(trace, fp, separators=(",", ":"))
+            fp.write("\n")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("binary", type=Path, help="trusted rose-zink file or rose-egl/rose-window directory")
+    parser.add_argument("binary", type=Path, help="trusted rose-zink or rose-pace-stock file or EGL demo directory")
+    parser.add_argument("--upload-first", action="store_true", help="reverse the two rose-pace phases")
+    parser.add_argument("--trace", type=Path, help="new local file for a verified rose-pace timing trace")
     parser.add_argument("--sha256", help="expected digest of your own build")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--digest", action="store_true", help="print digest locally without ADB")
@@ -159,10 +197,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         if args.digest:
+            if args.upload_first or args.trace:
+                parser.error("timing options require --run-on-stock")
             print(payload(args.binary.resolve())[2])
         elif not args.sha256:
             parser.error("--sha256 is required for --run-on-stock")
         else:
-            run(args.binary.resolve(), args.sha256.lower())
+            run(args.binary.resolve(), args.sha256.lower(), args.upload_first, args.trace)
     except (OSError, RuntimeError) as e:
         parser.exit(1, f"{e}\n")

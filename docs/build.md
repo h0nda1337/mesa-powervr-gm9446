@@ -45,11 +45,12 @@ Ejecuta los comandos siguientes desde la raíz del repositorio. El archivo [sour
 
 ```sh
 python tools/build.py window --ndk "$ANDROID_NDK_ROOT" --out out/window --fetch -j 4
+python tools/build.py pace --ndk "$ANDROID_NDK_ROOT" --out out/pace --fetch -j 4
 python tools/build.py egl --ndk "$ANDROID_NDK_ROOT" --out out/egl --fetch -j 4
 python tools/build.py zink --ndk "$ANDROID_NDK_ROOT" --out out/gl --fetch -j 4
 ```
 
-También puedes construir las cinco rutas con una sola orden. Usa una carpeta nueva.
+También puedes construir todas las rutas con una sola orden. Usa una carpeta nueva.
 
 ```sh
 python tools/build.py all --ndk "$ANDROID_NDK_ROOT" --out out/full --fetch -j 4
@@ -59,12 +60,15 @@ python tools/build.py all --ndk "$ANDROID_NDK_ROOT" --out out/full --fetch -j 4
 | Objetivo | Artefactos relativos a `--out` | Uso |
 | --- | --- | --- |
 | `window` | `rose-window/` | Cinco archivos para la [prueba de ventana de Android](window.md) a 1080 × 2400. |
+| `pace` | `rose-pace/`, `rose-pace-stock`, `rose-window/` | [Medición por fases y control de fábrica](pacing.md). El ejecutable de fábrica va separado de las bibliotecas de Mesa. |
 | `egl` | `rose-egl/` | Cinco archivos que forman una prueba privada de EGL y OpenGL ES. |
 | `zink` | `android-legacy/src/gallium/rose-zink` | Un ejecutable OpenGL 2.1 con el frontend OSMesa. |
 | `zink-modern` | `android-zink/src/gallium/targets/dri/libgallium_dri.so`, `android-zink/src/egl/libEGL.so`, `android-zink/src/mesa/glapi/es2api/libGLESv2.so` | Referencia de compilación de Mesa 26.3.3. Incompatible con dos requisitos de Zink en F.72. |
 | `pvr` | `host-build/`, `rose-usc/`, `android-pvr/src/imagination/vulkan/libvulkan_powervr_mesa.so` | Herramientas nativas, programa USC y biblioteca experimental con inicialización GM9446 bloqueada. |
 
-La instalación de libdrm se limita al prefijo privado `android-prefix/` de cada compilación. Los argumentos exactos de Meson están en [config](../config). El generador extrae un segundo árbol en `window-src/` para los parches de ventana. Así se conserva la configuración original del pbuffer. Los objetivos modernos usan cabeceras y bibliotecas auxiliares de compilación de Android. Nunca copies esos auxiliares al teléfono. El ejecutor sólo admite las tres pruebas de Mesa 22.1.7.
+La instalación de libdrm se limita al prefijo privado `android-prefix/` de cada compilación. Los argumentos exactos de Meson están en [config](../config). El generador extrae un segundo árbol en `window-src/` para los parches de ventana. Así se conserva la configuración original del pbuffer. Los objetivos modernos usan cabeceras y bibliotecas auxiliares de compilación de Android. Nunca copies esos auxiliares al teléfono. El ejecutor admite las pruebas de Mesa 22.1.7 y el control GLES de fábrica.
+
+Las compilaciones normales de ventana incluyen los cambios 1104 y 1105 para recuperar los lotes terminados. Para reproducir la referencia con las mismas fuentes, añade `--baseline` a `pace` o `window` y elige otro directorio vacío. La referencia conserva muchos recursos durante la secuencia. Limita su uso al ensayo corto documentado.
 
 ## Consultar Vulkan
 
@@ -102,6 +106,6 @@ Para un directorio, la huella es el SHA-256 de cinco líneas ordenadas por nombr
 
 El programa de ejecución comprueba `CPH2205`, `CPH2205_11_F.72`, `arm64-v8a` y arranque completo. Crea una carpeta única en `/data/local/tmp`, copia exclusivamente los archivos previstos y comprueba sus huellas también en el teléfono. Ejecuta el programa como usuario de ADB con un límite de 45 segundos. No solicita permisos de administrador. La ruta de bibliotecas se fija para el proceso de EGL y se conserva el cargador Vulkan del teléfono.
 
-El bloque de limpieza retira cada archivo y luego la carpeta vacía, incluso tras un error del proceso. Si se pierde la conexión puede quedar la carpeta temporal indicada por el programa. El éxito requiere salida 0, verificación de todas las imágenes y `temporary_directory_removed=yes`. Un mensaje positivo impreso antes del cierre no es suficiente.
+El bloque de limpieza retira cada archivo y luego la carpeta vacía, incluso tras un error del proceso. Si se pierde la conexión puede quedar la carpeta temporal indicada por el programa. El éxito requiere salida 0, comprobar todas las imágenes en las pruebas de exactitud o la serie y sus cuadros de control en `pace` y `temporary_directory_removed=yes`. Un mensaje positivo impreso antes del cierre no es suficiente.
 
 No se requiere instalar una aplicación, reiniciar, tocar la pantalla, modificar propiedades persistentes ni cambiar las particiones. Mantén las bibliotecas de esta versión histórica dentro del experimento.

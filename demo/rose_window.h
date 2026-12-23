@@ -10,12 +10,26 @@
 #include <media/NdkImageReader.h>
 #include <poll.h>
 #include <stdint.h>
+#include <time.h>
 #include <unistd.h>
 
 static AImageReader *reader;
 static ANativeWindow *window;
 static uint64_t buffer_ids[8];
 static unsigned buffers, sync_files, row_stride;
+
+struct delivery_times {
+   uint64_t acquired, ready;
+};
+
+static inline uint64_t
+now_ns(void)
+{
+   struct timespec t;
+   if (clock_gettime(CLOCK_MONOTONIC, &t))
+      return 0;
+   return (uint64_t)t.tv_sec * 1000000000 + t.tv_nsec;
+}
 
 static int
 open_reader(void)
@@ -40,7 +54,7 @@ open_reader(void)
 /* acquireNextImageAsync returns the acquire fence to the caller. Wait for
  * the producer before a CPU read. A negative fd means it is already ready. */
 static int
-read_window(unsigned frame, unsigned *mismatch)
+read_window(unsigned frame, unsigned *mismatch, struct delivery_times *times)
 {
    AImage *image = NULL;
    AHardwareBuffer *buffer = NULL;
@@ -58,6 +72,8 @@ read_window(unsigned frame, unsigned *mismatch)
       fprintf(stderr, "stage=acquire frame=%u error=%d\n", frame, status);
       goto done;
    }
+   if (times)
+      times->acquired = now_ns();
    if (fence >= 0) {
       struct pollfd event = { .fd = fence, .events = POLLIN };
       if (poll(&event, 1, 3000) != 1 || !(event.revents & POLLIN) ||
@@ -69,6 +85,8 @@ read_window(unsigned frame, unsigned *mismatch)
       }
       ++sync_files;
    }
+   if (times)
+      times->ready = now_ns();
    if (AImage_getHardwareBuffer(image, &buffer) != AMEDIA_OK || !buffer ||
        AHardwareBuffer_getId(buffer, &id) != 0) {
       fprintf(stderr, "stage=hardware_buffer error=unavailable\n");
@@ -94,23 +112,18 @@ read_window(unsigned frame, unsigned *mismatch)
          goto done;
       buffer_ids[buffers++] = id;
    }
+   /* A timed run can skip CPU access between its reference frames. */
+   if (!mismatch) {
+      ok = 1;
+      goto done;
+   }
    int rc = AHardwareBuffer_lock(buffer, AHARDWAREBUFFER_USAGE_CPU_READ_OFTEN, -1, NULL, &memory);
    if (rc != 0) {
       fprintf(stderr, "stage=lock error=%d\n", rc);
       goto done;
    }
    if (memory) {
-      /* Android stores the top row first. Compare the active region directly
-       * in the borrowed buffer. Row padding is not part of the frame. */
-      const GLubyte (*palette)[4] = frame >= 4 ? alternate : texels;
-      for (unsigned y = 0; y < HEIGHT; ++y) {
-         const uint8_t *row = (const uint8_t *)memory + (size_t)y * desc.stride * 4;
-         for (unsigned x = 0; x < WIDTH; ++x) {
-            unsigned q = (x >= WIDTH / 2) + 2 * (y < HEIGHT / 2);
-            if (memcmp(row + 4 * x, palette[q ^ (frame % 4)], 4))
-               ++*mismatch;
-         }
-      }
+      check_pixels(memory, desc.stride, frame, mismatch);
       ok = 1;
    }
    if (AHardwareBuffer_unlock(buffer, NULL) != 0)

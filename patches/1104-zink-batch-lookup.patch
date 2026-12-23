@@ -1,0 +1,56 @@
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -3384,6 +3384,19 @@
+       stall(ctx);
+ }
+ 
++/* Called with batch_mtx held. Batch IDs wrap and may have gaps across
++ * contexts. Do not walk past the exact fence that the caller requested. */
++static struct zink_batch_state *
++find_batch_by_id(struct zink_context *ctx, uint32_t batch_id)
++{
++   assert(batch_id);
++   for (struct zink_batch_state *bs = ctx->batch_states; bs; bs = bs->next) {
++      if (bs->fence.batch_id == batch_id)
++         return bs;
++   }
++   return NULL;
++}
++
+ void
+ zink_wait_on_batch(struct zink_context *ctx, uint32_t batch_id)
+ {
+@@ -3408,13 +3421,8 @@
+    if (batch_id == zink_batch_state(ctx->last_fence)->fence.batch_id)
+       fence = ctx->last_fence;
+    else {
+-      for (bs = ctx->batch_states; bs; bs = bs->next) {
+-         if (bs->fence.batch_id < batch_id)
+-            continue;
+-         if (!bs->fence.batch_id || bs->fence.batch_id > batch_id)
+-            break;
+-      }
+-      if (!bs || bs->fence.batch_id != batch_id) {
++      bs = find_batch_by_id(ctx, batch_id);
++      if (!bs) {
+          simple_mtx_unlock(&ctx->batch_mtx);
+          /* if we can't find it, it either must have finished already or is on a different context */
+          if (!zink_screen_check_last_finished(zink_screen(ctx->base.screen), batch_id)) {
+@@ -3457,14 +3465,8 @@
+    if (ctx->last_fence && batch_id == zink_batch_state(ctx->last_fence)->fence.batch_id)
+       fence = ctx->last_fence;
+    else {
+-      struct zink_batch_state *bs;
+-      for (bs = ctx->batch_states; bs; bs = bs->next) {
+-         if (bs->fence.batch_id < batch_id)
+-            continue;
+-         if (!bs->fence.batch_id || bs->fence.batch_id > batch_id)
+-            break;
+-      }
+-      if (!bs || bs->fence.batch_id != batch_id) {
++      struct zink_batch_state *bs = find_batch_by_id(ctx, batch_id);
++      if (!bs) {
+          if (!have_lock)
+             simple_mtx_unlock(&ctx->batch_mtx);
+          /* return compare against last_finished, since this has info from all contexts */
