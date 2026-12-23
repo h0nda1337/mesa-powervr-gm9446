@@ -72,7 +72,8 @@ def build(args):
     legacy = args.target in ("zink", "all")
     egl = args.target in ("egl", "all")
     pace = args.target in ("pace", "all")
-    window = args.target == "window" or pace
+    bridge = args.target in ("bridge", "all")
+    window = args.target == "window" or pace or bridge
     if args.baseline and args.target not in ("window", "pace"):
         raise SystemExit("--baseline only applies to the window and pace comparisons")
     pvr = args.target in ("pvr", "all")
@@ -135,6 +136,11 @@ def build(args):
                 out, host)
             artifacts.extend(sorted(package.iterdir()))
             artifacts.append(out / "rose-pace-stock")
+        if bridge:
+            package = out / "rose-bridge"
+            run([sys.executable, ROOT / "tools/egl_bundle.py", ndk, window_dir, package, "--bridge"],
+                out, host)
+            artifacts.extend(sorted(package.iterdir()))
     if modern:
         modern_dir = compile_tree("android-zink", "mesa")
         artifacts.extend(modern_dir / f for f in (
@@ -163,7 +169,8 @@ def build(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=("zink", "egl", "window", "pace", "pvr", "zink-modern", "all"))
+    parser.add_argument("target", choices=("zink", "egl", "window", "pace", "bridge",
+                                           "pvr", "zink-modern", "all"))
     parser.add_argument("--ndk", type=Path, required=True)
     parser.add_argument("--baseline", action="store_true",
                         help="build the pre-retirement window or pace control in a separate tree")

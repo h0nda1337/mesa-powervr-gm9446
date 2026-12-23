@@ -1,0 +1,49 @@
+{
+  "scope": "Two-process Mesa producer to stock GLES consumer, CPU checks only the final output",
+  "size": [
+    1080,
+    2400
+  ],
+  "frames_per_process": 16,
+  "independent_processes": 3,
+  "processes_per_run": 2,
+  "clean_rebuild_same_sha256": true,
+  "identical_filtered_counters": true,
+  "output": [
+    "stock=CPH2205_11_F.72 sha256=1edf68e552a957ccefb56aac3e777c186b92229a85928de6d46934cd7725a924",
+    "stage=source size=1080x2400 usage=gpu_sampled",
+    "stage=producer renderer=zink (PowerVR Rogue GM9446)",
+    "stage=reader format=RGBA8 size=1080x2400",
+    "stage=consumer renderer=PowerVR Rogue GM9446",
+    "stage=composite frame=0 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=1 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=2 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=3 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=4 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=5 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=6 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=7 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=8 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=9 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=10 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=11 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=12 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=13 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=14 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=composite frame=15 shared_id_match=1 pixels=2592000 mismatches=0",
+    "stage=sink buffers=1 sync_files=16 stride=1088",
+    "result=gm9446_consumer_ok",
+    "stage=handoff buffers=6 sync_files=16 child_ok=1",
+    "result=gm9446_bridge_ok",
+    "process_exit=0",
+    "temporary_directory_removed=yes"
+  ],
+  "negative_control": {
+    "change": "Remove x reflection in the consumer shader only",
+    "sha256": "d8b5cfb93f11500691fbf9959e265be74e37fd8a8eb57c3d5e759e8598f519b8",
+    "frame": 0,
+    "mismatches": 999808,
+    "process_exit": 4,
+    "cleanup_verified": true
+  }
+}

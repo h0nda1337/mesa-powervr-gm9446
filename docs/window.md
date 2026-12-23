@@ -66,6 +66,6 @@ Sólo se conserva el número de búferes distintos. Los identificadores se usan 
 
 ## Qué falta para que esto acelere BloodRose
 
-Esta variante usa un único productor, una ventana de tamaño fijo, color RGBA8 lineal, intervalo 1 y un consumidor que lee cada imagen. La comprobación de CPU y las esperas hacen que el tiempo de la prueba no sea una medida de FPS. Tampoco se comprobó escalado, cambio de orientación, suspensión, múltiples ventanas ni una entrega entre procesos.
+Esta variante usa un único productor, una ventana de tamaño fijo, color RGBA8 lineal, intervalo 1 y un consumidor que lee cada imagen. La comprobación de CPU y las esperas hacen que el tiempo de la prueba no sea una medida de FPS. En una prueba posterior se comprobó [la entrega entre procesos](bridge.md) en ColorOS. Falta comprobar escalado, cambio de orientación y suspensión.
 
 El siguiente requisito del port sigue siendo un controlador Vulkan funcional en el kernel de BloodRose. Después hay que repetir la prueba allí, ejercitar una superficie visible en una aplicación aislada y medir la composición y el recorrido por SurfaceFlinger. La capacidad de presentar a un lector en ColorOS no demuestra que se haya acelerado el asistente de Motorola.

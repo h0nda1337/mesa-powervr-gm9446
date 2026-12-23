@@ -17,17 +17,19 @@ INPUTS = {
 PUBLIC = {"libc.so", "libdl.so", "libm.so", "liblog.so", "libz.so", "libvulkan.so"}
 
 
-def bundle(ndk, build, output, window=False, pace=False):
+def bundle(ndk, build, output, mode="egl"):
     tools = ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin"
-    window = window or pace
+    window = mode != "egl"
+    unit = {"egl": "rose_egl.c", "window": "rose_egl.c",
+            "pace": "rose_pace.c", "bridge": "rose_bridge.c"}[mode]
     output.mkdir(parents=True, exist_ok=False)
     for name, relative in INPUTS.items():
         shutil.copyfile(build / relative, output / name)
-    program = output / ("rose-pace" if pace else "rose-window" if window else "rose-egl")
+    program = output / ("rose-" + mode)
     extra = ["-DROSE_ANDROID_WINDOW", "-lmediandk", "-landroid"] if window else []
     public = PUBLIC | ({"libandroid.so", "libmediandk.so"} if window else set())
     cc = [tools / "aarch64-linux-android31-clang", "-std=gnu11", "-O2",
-          "-Wall", "-Wextra", "-Werror", ROOT / ("demo/rose_pace.c" if pace else "demo/rose_egl.c")]
+          "-Wall", "-Wextra", "-Werror", ROOT / "demo" / unit]
     subprocess.run([*cc, "-o", program, "-L" + str(output), "-lEGL_rose", "-lGLESv2_rose",
                     *extra, "-Wl,-rpath,$ORIGIN"], check=True)
     for name in [*INPUTS, program.name]:
@@ -45,12 +47,13 @@ def bundle(ndk, build, output, window=False, pace=False):
         if window and name == program.name and not {"libmediandk.so", "libandroid.so"} <= deps:
             raise SystemExit("Missing Android image reader APIs")
         print(f"{name} | {', '.join(sorted(deps))}")
-    if pace:
-        # Separate ELF and directory. No DRI module, rpath or private aliases.
-        control = output.with_name("rose-pace-stock")
+    if mode in ("pace", "bridge"):
+        # Separate ELF. The control and consumer use only the system libraries.
+        control = output.with_name("rose-pace-stock") if mode == "pace" else output / "rose-consumer"
+        macro = "-DROSE_SYSTEM_GLES" if mode == "pace" else "-DROSE_CONSUMER"
         if control.exists():
             raise SystemExit("Use a fresh output directory for the stock control")
-        subprocess.run([*cc, "-DROSE_SYSTEM_GLES", "-o", control, "-lEGL", "-lGLESv2",
+        subprocess.run([*cc, macro, "-o", control, "-lEGL", "-lGLESv2",
                         "-lmediandk", "-landroid"], check=True)
         subprocess.run([tools / "llvm-strip", "--strip-unneeded", control], check=True)
         info = subprocess.check_output([tools / "llvm-readelf", "-d", control], text=True)
@@ -67,7 +70,8 @@ if __name__ == "__main__":
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
     variant = parser.add_mutually_exclusive_group()
-    variant.add_argument("--window", action="store_true")
-    variant.add_argument("--pace", action="store_true")
+    for mode in ("window", "pace", "bridge"):
+        variant.add_argument("--" + mode, dest="mode", action="store_const", const=mode)
+    parser.set_defaults(mode="egl")
     args = parser.parse_args()
-    bundle(args.ndk.resolve(), args.build.resolve(), args.output.resolve(), args.window, args.pace)
+    bundle(args.ndk.resolve(), args.build.resolve(), args.output.resolve(), args.mode)

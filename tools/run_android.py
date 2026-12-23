@@ -45,10 +45,13 @@ def single_stock_device():
 def payload(binary):
     egl = binary.is_dir()
     if egl:
-        programs = [p for p in ("rose-egl", "rose-window", "rose-pace") if (binary / p).is_file()]
+        demos = ("rose-egl", "rose-window", "rose-pace", "rose-bridge")
+        programs = [p for p in demos if (binary / p).is_file()]
         if len(programs) != 1:
             raise RuntimeError("Expected exactly one EGL demo in the directory")
         names = (programs[0], "libglapi.so", "libEGL_rose.so", "libGLESv2_rose.so", "zink_dri.so")
+        if programs[0] == "rose-bridge":
+            names += ("rose-consumer",)
         sources = {name: binary / name for name in names}
     elif binary.name == "rose-pace-stock":
         sources = {"rose-pace-stock": binary}
@@ -67,11 +70,13 @@ def payload(binary):
             raise RuntimeError("Wrong executable")
         if name == "rose-window" and (b"gm9446_window_ok" not in buf or b"libmediandk.so\0" not in buf):
             raise RuntimeError("Wrong Android window executable")
-        if name in ("rose-pace", "rose-pace-stock"):
-            if (b"gm9446_pace_ok" not in buf or b"libmediandk.so\0" not in buf or
+        if name in ("rose-pace", "rose-pace-stock", "rose-bridge", "rose-consumer"):
+            marker = {"rose-bridge": b"gm9446_bridge_ok",
+                      "rose-consumer": b"gm9446_consumer_ok"}.get(name, b"gm9446_pace_ok")
+            if (marker not in buf or b"libmediandk.so\0" not in buf or
                     b"libandroid.so\0" not in buf):
-                raise RuntimeError("Wrong pacing executable")
-            direct = name == "rose-pace-stock"
+                raise RuntimeError("Wrong Android test executable")
+            direct = name in ("rose-pace-stock", "rose-consumer")
             for library in (b"libEGL", b"libGLESv2"):
                 if ((library + b".so\0" in buf) != direct or
                         (library + b"_rose.so\0" in buf) == direct):
@@ -120,6 +125,29 @@ def complete_readback(egl, output, status, window=False):
     return [s for s in output.splitlines() if s.startswith(("stage=", "result="))] == expected
 
 
+def complete_bridge(output, status):
+    """Both processes must finish. Their initial messages can arrive in either order."""
+    if status != 0:
+        return False
+    lines = [s for s in output.splitlines() if s.startswith(("stage=", "result="))]
+    if len(lines) != 24 or set(lines[:4]) != {
+        "stage=reader format=RGBA8 size=1080x2400",
+        "stage=source size=1080x2400 usage=gpu_sampled",
+        "stage=consumer renderer=PowerVR Rogue GM9446",
+        "stage=producer renderer=zink (PowerVR Rogue GM9446)",
+    }:
+        return False
+    frames = [f"stage=composite frame={i} shared_id_match=1 pixels=2592000 mismatches=0"
+              for i in range(16)]
+    if lines[4:20] != frames:
+        return False
+    sink = re.fullmatch(r"stage=sink buffers=([1-8]) sync_files=([0-9]{1,2}) stride=([0-9]{4,5})", lines[20])
+    source = re.fullmatch(r"stage=handoff buffers=([0-9]{1,2}) sync_files=([0-9]{1,2}) child_ok=1", lines[22])
+    return bool(sink and source and 1080 <= int(sink[3]) <= 65536 and
+                2 <= int(source[1]) < 16 and int(source[2]) <= 16 and int(sink[2]) <= 16 and
+                lines[21] == "result=gm9446_consumer_ok" and lines[23] == "result=gm9446_bridge_ok")
+
+
 def run(binary, sha256, upload_first=False, trace_file=None):
     sources, hashes, fingerprint = payload(binary)
     if fingerprint != sha256:
@@ -144,7 +172,10 @@ def run(binary, sha256, upload_first=False, trace_file=None):
             sums = shell("toybox", "sha256sum", paths[name])[1].split()
             if not sums or sums[0] != hashes[name]:
                 raise RuntimeError("On-device SHA-256 mismatch")
-        shell("chmod", "700", paths[program])
+        executables = [paths[program]]
+        if program == "rose-bridge":
+            executables.append(paths["rose-consumer"])
+        shell("chmod", "700", *executables)
         print("stock=CPH2205_11_F.72 sha256=" + sha256, flush=True)
         env = ["env", "LD_LIBRARY_PATH=" + folder] if egl else []
         rc, out, err = shell("toybox", "timeout", "-k", "3", "45", *env, paths[program], *flags,
@@ -167,6 +198,9 @@ def run(binary, sha256, upload_first=False, trace_file=None):
                 raise RuntimeError(str(exc)) from None
             trace["sha256"] = fingerprint
             pace.report([trace])
+        elif program == "rose-bridge":
+            if not complete_bridge(out, rc):
+                raise RuntimeError("Incomplete hardware buffer handoff")
         elif not complete_readback(egl, out, rc, window):
             raise RuntimeError("No complete GM9446 readback")
     finally:
