@@ -17,6 +17,7 @@
 enum { WIDTH = 1080, HEIGHT = 2400, FRAMES = 60, SAMPLES = 5 };
 static void check_pixels(const void *, unsigned, unsigned, unsigned *);
 #include "../demo/rose_window.h"
+#include "rose_sustain.h"
 
 static char output[PATH_MAX];
 static uint32_t centers[SAMPLES], borders[SAMPLES];
@@ -71,6 +72,10 @@ done:
 static void
 check_pixels(const void *memory, unsigned stride, unsigned frame, unsigned *bad)
 {
+   if (sustained) {
+      check_checkpoint(memory,stride,frame,bad);
+      return;
+   }
    uint32_t center = 0, border = 0;
    unsigned warm = 0, cream = 0, alpha = 0;
    for (unsigned y = 0; y < HEIGHT; ++y) {
@@ -185,7 +190,11 @@ main(int argc, char **argv)
    const char *stage = "reader";
    uint64_t start, first = 0;
    setvbuf(stdout,NULL,_IONBF,0);
-   if ((argc != 1 && (argc != 2 || strcmp(argv[1],"--capture"))) ||
+   if (argc == 2 && !strcmp(argv[1],"--sustain"))
+      sustained = PERIODIC;
+   if (argc == 2 && !strcmp(argv[1],"--endpoints"))
+      sustained = ENDPOINTS;
+   if ((!sustained && argc != 1 && (argc != 2 || strcmp(argv[1],"--capture"))) ||
        !realpath(argv[0],directory))
       return 2;
    char *slash = strrchr(directory,'/');
@@ -195,7 +204,7 @@ main(int argc, char **argv)
    char library[PATH_MAX];
    if (!rose_native_directory(library,sizeof(library)) || strcmp(library,directory))
       return 2;
-   if (argc == 2) {
+   if (argc == 2 && !sustained) {
       int n = snprintf(output,sizeof(output),"%s/frame.png",directory);
       if (n < 1 || n >= (int)sizeof(output))
          return 2;
@@ -210,6 +219,11 @@ main(int argc, char **argv)
       goto done;
    printf("stage=scene renderer=zink (PowerVR Rogue GM9446) mesa=22.1.7 depth=%d triangles=%d\n",
           rose_depth(scene),rose_triangles(scene));
+   if (sustained) {
+      stage = "sustain";
+      ok = sustain(scene);
+      goto done;
+   }
    for (unsigned i = 0; i <= FRAMES; ++i) {
       struct delivery_times times = {0};
       unsigned bad = 0;
@@ -263,6 +277,7 @@ done:
       AImageReader_delete(reader);
    if (!ok)
       fprintf(stderr,"stage=preview check=%s renderer_error=%s\n",stage,rose_error());
-   puts(ok ? "result=gm9446_preview_ok" : "result=preview_failed");
+   puts(!ok ? "result=preview_failed" :
+        sustained ? "result=gm9446_sustain_ok" : "result=gm9446_preview_ok");
    return ok ? 0 : 4;
 }

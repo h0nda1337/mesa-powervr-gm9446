@@ -2,7 +2,7 @@
 
 **BloodRose · OPPO Reno5 Lite CPH2205 · MediaTek MT6779 · Android arm64**
 
-**La PowerVR del Reno5 Lite ya dibuja una rosa 3D de 49 200 triángulos mediante Mesa y Zink.** El [fotograma original](docs/rose-f72.png) salió del teléfono a 1080 × 2400. En cuatro series con un lector de imágenes de Android, los 360 fotogramas en movimiento cumplieron el presupuesto de 30 Hz tras dos entregas de preparación por serie. Los [datos de inicio y cadencia](docs/scene.md) distinguen ambas fases.
+**La PowerVR del Reno5 Lite ya dibuja una rosa 3D de 49 200 triángulos mediante Mesa y Zink.** El [fotograma original](docs/rose-f72.png) salió del teléfono a 1080 × 2400. En dos [series de 45 segundos](docs/sustain.md) con lecturas de píxeles sólo en los extremos, el lector de Android recibió los 2 700 cuadros en movimiento a tiempo a 30 Hz. Quedan por comprobar la presentación en pantalla y la aceleración en el kernel de BloodRose.
 
 <p align="center"><a href="docs/scene.md"><img src="docs/rose-f72.png" width="238" alt="Rosa de BloodRose generada por la GM9446 sobre fondo oscuro con reflejos naranja"></a></p>
 
@@ -14,6 +14,7 @@ Las pruebas usan Mesa 22.1.7 y Vulkan de ColorOS F.72 fuera de pantalla. La demo
 
 | Ruta | Evidencia del 23 de diciembre de 2026 | Alcance |
 | --- | --- | --- |
+| [Cadencia durante 45 s](docs/sustain.md) | En dos procesos sin lecturas intermedias, **2 700 de 2 700** cuadros en movimiento a tiempo. Con 14 lecturas intermedias por proceso llegaron a tiempo 2 699 de 2 700. | Reloj de 30 Hz y ventana privada a 1080 × 2400. Se publica el único intervalo omitido y la [comprobación del PNG](data/scene-recheck-f72.json). |
 | [Un patrón por tres rutas](docs/compare.md) | Vulkan directo, GLES sobre Zink y GLES de fábrica. **255 imágenes**, 16 711 680 píxeles correctos y 2 789 088 muestras contadas por Vulkan. | [15 procesos físicos](data/compare-f72.json) y una referencia independiente de CPU. Incluye los fallos exploratorios de reutilización de búferes. |
 | [Rosa 3D y biblioteca de la app](docs/scene.md) | 24 bits de profundidad. El dibujo inicial se recuperó al recrear la ventana. El peor de los 360 cuadros en movimiento tardó 23,06 ms en la prueba a 30 Hz. | [Siete variantes](data/scene-f72.json). Se midió la entrega al lector, hasta la señal del productor. |
 | [Dos procesos](docs/bridge.md) | 3 pares de procesos × 16 imágenes de **1080 × 2400**. El [control sin reflejo](data/rose-bridge-f72.json) falló por los 999 808 píxeles previstos. | Zink → AHardwareBuffer → EGLImage → GLES del sistema. |
@@ -56,6 +57,7 @@ Consulta el [perfil Vulkan reducido](data/cph2205-f72.json) y ejecuta las [prueb
 python3 tools/vk_caps.py
 python3 -B tools/vulkan_check.py data/compare-f72.json
 python3 -B tools/preview.py data/scene-f72.json --png docs/rose-f72.png
+python3 -B tools/sustain.py data/sustain/01-endpoints.json data/sustain/02-periodic.json
 python3 -B tools/pace.py data/pace/fixed
 python3 -B -m unittest discover -s tests -v
 ```
@@ -74,6 +76,7 @@ La compilación y el cálculo de la huella son locales. La ejecución en el tel�
 - [Compilación, herramientas y artefactos](docs/build.md)
 - [Comparar Vulkan, Zink y GLES con la misma imagen](docs/compare.md)
 - [Rosa 3D, mediciones y APK de prueba](docs/scene.md)
+- [Duración completa de la demostración y efecto de leer píxeles](docs/sustain.md)
 - [Dos procesos y un búfer compartido entre Mesa y GLES](docs/bridge.md)
 - [Ventana de Android, entrega de búferes y sincronización](docs/window.md)
 - [Tiempos por fase, inicio y control con GLES de fábrica](docs/pacing.md)

@@ -89,6 +89,8 @@ En estas series, **360 de 360 imágenes en movimiento** quedaron dentro de 33,33
 
 ## Preparar la prueba visible
 
+El [ensayo de duración completa](sustain.md) ya probó 1 350 cuadros en movimiento por ejecución con las cinco bibliotecas del APK. El ejecutable de diagnóstico incorpora `--sustain` desde esa revisión y tiene una huella distinta de la versión `clock` inicial. Se comprobó de nuevo la [escena corta y su captura](../data/scene-recheck-f72.json). El PNG coincide byte por byte con el publicado. Sigue pendiente observar la presentación en el panel.
+
 La [actividad nativa](../scene/android_main.c) utiliza la interfaz [NativeActivity del NDK](https://developer.android.com/ndk/reference/group/native-activity). El [manifiesto](../scene/AndroidManifest.xml) pide orientación vertical y bibliotecas extraídas. No solicita permisos. La compilación local se verificó con AAPT2 de Ubuntu, recursos de plataforma identificados como API 33, OpenJDK 21, zipalign y apksigner 31.0.2. El manifiesto especifica API mínima 31 y objetivo 34.
 
 Ejemplo con herramientas del SDK. `BUILD_TOOLS` apunta a un directorio de build-tools que contiene `aapt2`, `zipalign` y `lib/apksigner.jar`. También se puede indicar un archivo `framework-res.apk` como recurso de plataforma.

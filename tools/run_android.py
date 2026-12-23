@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pace
 import preview
+import sustain
 import vulkan_check
 
 
@@ -170,7 +171,8 @@ def complete_bridge(output, status):
                 lines[21] == "result=gm9446_consumer_ok" and lines[23] == "result=gm9446_bridge_ok")
 
 
-def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
+def run(binary, sha256, upload_first=False, trace_file=None, capture=None, sustain_file=None,
+        endpoints=False):
     sources, hashes, fingerprint = payload(binary)
     if fingerprint != sha256:
         raise RuntimeError("Local SHA-256 mismatch")
@@ -180,6 +182,14 @@ def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
         raise RuntimeError("Timing options require a rose-pace payload")
     if trace_file is not None and (trace_file.exists() or not trace_file.parent.is_dir()):
         raise RuntimeError("Use a new local trace file in an existing directory")
+    if endpoints and sustain_file is None:
+        raise RuntimeError("--endpoints needs --sustain")
+    if sustain_file is not None and (capture is not None or "rose-preview" not in sources or
+                                     sustain_file.exists() or not sustain_file.parent.is_dir() or
+                                     sustain_file.suffix.lower() != ".json" or
+                                     b"gm9446_sustain_ok" not in sources["rose-preview"].read_bytes() or
+                                     (endpoints and b"--endpoints" not in sources["rose-preview"].read_bytes())):
+        raise RuntimeError("Use --sustain with a current rose-preview, a new JSON path and no capture")
     if capture is not None and ("rose-preview" not in sources or capture.suffix.lower() != ".png"
                                 or capture.exists() or not capture.parent.is_dir()):
         raise RuntimeError("Use --capture only with rose-preview and a new local PNG path")
@@ -194,6 +204,8 @@ def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
     if capture is not None:
         flags = ["--capture"]
         paths["frame.png"] = folder + "/frame.png"
+    if sustain_file is not None:
+        flags = ["--endpoints" if endpoints else "--sustain"]
     try:
         for name, source in sources.items():
             adb("-s", serial, "push", str(source), paths[name], seconds=60)
@@ -206,9 +218,12 @@ def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
         shell("chmod", "700", *executables)
         print("stock=CPH2205_11_F.72 sha256=" + sha256, flush=True)
         env = ["env", "LD_LIBRARY_PATH=" + folder] if egl else []
-        rc, out, err = shell("toybox", "timeout", "-k", "3", "45", *env, paths[program], *flags,
-                             seconds=60, check=False)
-        if timing:
+        limit = 75 if sustain_file is not None else 45
+        rc, out, err = shell("toybox", "timeout", "-k", "3", str(limit), *env, paths[program], *flags,
+                             seconds=limit+15, check=False)
+        if sustain_file is not None:
+            print("\n".join(s for s in out.splitlines() if s.startswith(("stage=sustain ", "result="))))
+        elif timing:
             print("\n".join(s for s in out.splitlines() if s.startswith(("stage=", "result="))))
         else:
             print(out)
@@ -235,6 +250,10 @@ def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
         elif program == "rose-bridge":
             if not complete_bridge(out, rc):
                 raise RuntimeError("Incomplete hardware buffer handoff")
+        elif sustain_file is not None:
+            trace = sustain.parse(out, rc, endpoints)
+            trace.update(build="CPH2205_11_F.72", sha256=fingerprint, exit=rc)
+            sustain.report(trace)
         elif program == "rose-preview":
             report = preview.parse(out, rc)
             if capture is not None:
@@ -254,6 +273,10 @@ def run(binary, sha256, upload_first=False, trace_file=None, capture=None):
         with capture.open("xb") as fp:
             fp.write(image)
         print("preview_sha256=" + hashlib.sha256(image).hexdigest())
+    if sustain_file is not None:
+        trace["removed"] = True
+        sustain.replay(trace)
+        trace_file = sustain_file
     if trace_file is not None:
         with trace_file.open("x", encoding="utf-8", newline="\n") as fp:
             json.dump(trace, fp, separators=(",", ":"))
@@ -266,6 +289,8 @@ if __name__ == "__main__":
     parser.add_argument("--upload-first", action="store_true", help="reverse the two rose-pace phases")
     parser.add_argument("--trace", type=Path, help="new local file for a verified rose-pace timing trace")
     parser.add_argument("--capture", type=Path, help="new PNG from rose-preview's own off-display buffer")
+    parser.add_argument("--sustain", type=Path, help="45 s off-display scene and a new JSON trace")
+    parser.add_argument("--endpoints", action="store_true", help="omit intermediate readbacks with --sustain")
     parser.add_argument("--sha256", help="expected digest of your own build")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--digest", action="store_true", help="print digest locally without ADB")
@@ -274,12 +299,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         if args.digest:
-            if args.upload_first or args.trace or args.capture:
+            if args.upload_first or args.trace or args.capture or args.sustain or args.endpoints:
                 parser.error("timing and preview options require --run-on-stock")
             print(payload(args.binary.resolve())[2])
         elif not args.sha256:
             parser.error("--sha256 is required for --run-on-stock")
         else:
-            run(args.binary.resolve(), args.sha256.lower(), args.upload_first, args.trace, args.capture)
+            run(args.binary.resolve(), args.sha256.lower(), args.upload_first, args.trace, args.capture,
+                args.sustain, args.endpoints)
     except (OSError, RuntimeError) as e:
         parser.exit(1, f"{e}\n")
