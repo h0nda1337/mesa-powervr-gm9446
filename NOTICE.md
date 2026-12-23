@@ -15,11 +15,17 @@ El [manifiesto](config/sources.json) identifica los archivos de origen utilizado
 
 ```text
 Copyright 2008-2010 VMware, Inc.
+Copyright 2008 VMware, Inc.
 Copyright 2009 VMware, Inc.
+Copyright 2009-2010 Chia-I Wu
+Copyright 2010-2011 LunarG, Inc.
 Copyright 2012 Google, Inc
+Copyright (c) 2014 The Chromium OS Authors.
 Copyright 2015-2016 Collabora Ltd.
 Copyright 2018 Collabora Ltd.
 Copyright © 2017 Dylan Baker
+Copyright © 2010 Intel Corporation
+Copyright © 2011 Intel Corporation
 Copyright © 2017 Intel Corporation
 Copyright © 2017-2018 Intel Corporation
 Copyright © 2017-2019 Intel Corporation
@@ -27,6 +33,8 @@ Copyright © 2017-2020 Intel Corporation
 Copyright © 2018 Intel Corporation
 Copyright 2020 Intel Corporation
 Copyright 2020 Red Hat, Inc.
+Copyright © 2020 Hoe Hao Cheng
+Copyright © 2021 Valve Corporation
 Copyright © 2022 Imagination Technologies Ltd.
 Copyright 2023 Alyssa Rosenzweig
 Copyright © 2025 Imagination Technologies Ltd.

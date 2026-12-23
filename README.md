@@ -2,31 +2,32 @@
 
 **BloodRose · OPPO Reno5 Lite CPH2205 · MediaTek MT6779 · Android arm64**
 
-En el Reno5 Lite físico, Mesa 22.1.7 dibujó mediante Zink sobre el controlador Vulkan de ColorOS F.72. La prueba con EGL 1.5 y OpenGL ES 2.0 ejecutó shaders, muestreó una textura y verificó su contenido píxel por píxel. La aceleración de la interfaz de [BloodRose](https://github.com/h0nda1337/bloodrose-cph2205) con su propio kernel sigue pendiente.
+**Zink ya entrega imágenes de 1080 × 2400 a una ventana nativa de Android en el Reno5 Lite físico.** Mesa 22.1.7 ejecuta shaders de OpenGL ES mediante el controlador Vulkan de ColorOS F.72. Después de cada `eglSwapBuffers`, un lector de imágenes de Android recibe el búfer y la prueba compara todos los píxeles con el patrón esperado. Esta ventana se mantiene fuera de pantalla. La aceleración de la interfaz de [BloodRose](https://github.com/h0nda1337/bloodrose-cph2205) con su propio kernel sigue pendiente.
 
-> **English** · Experimental patch set and reproducible Android builds. Two off-screen demos passed on a physical GM9446 using the stock Vulkan driver. The native PowerVR compiler profile is offline only. This repository contains no flashable images or proprietary binaries.
+> **English** · Experimental Android arm64 builds. Zink renders through stock Vulkan on a physical GM9446 and presents to a private Android BufferQueue at 1080 × 2400. An AImageReader consumer checks each pixel. This is off-display. The native PowerVR compiler profile is offline only. No flashable images or proprietary binaries are included.
 
 ## Qué funciona
 
 | Ruta | Evidencia del 23 de diciembre de 2026 | Alcance |
 | --- | --- | --- |
-| EGL + GLES · [primera compilación](data/rose-egl-f72.json) y [reconstrucción limpia](data/rose-egl-rebuild-f72.json) | 7 procesos entre las dos compilaciones × 4 imágenes de 64 × 64. **114 688 píxeles exactos**. | EGL 1.5, OpenGL ES 2.0, GLSL ES 1.00, textura RGBA de 2 × 2. |
+| [EGL + ventana de Android](data/rose-window-f72.json) | 3 procesos × 8 imágenes de **1080 × 2400**. **62 208 000 píxeles exactos**. | Zink, Kopper y Vulkan WSI. El lector de Android recibió 8 imágenes en 6 búferes distintos por proceso. |
+| EGL + GLES · [inicial](data/rose-egl-f72.json), [reconstrucción](data/rose-egl-rebuild-f72.json) y [regresión](data/rose-egl-regression-f72.json) | 8 procesos × 4 imágenes de 64 × 64. **131 072 píxeles exactos**. | EGL 1.5, OpenGL ES 2.0, GLSL ES 1.00, textura RGBA de 2 × 2. |
 | [OpenGL + OSMesa](data/rose-zink-f72.json) | 4 procesos × 2 imágenes de 64 × 64. **32 768 píxeles exactos**. | OpenGL 2.1, 8 triángulos por imagen y dos vías de lectura. |
 | [Zink 26.3.3](docs/architecture.md) | Compilación cruzada ARM64. | Faltan dos extensiones obligatorias en el Vulkan del equipo. |
 | [PowerVR nativo 26.3.3](docs/architecture.md#powervr-nativo) | Bibliotecas compiladas y un programa de vértices para el BVNC 24.50.208.504. | Compilación fuera del teléfono. Dos parámetros del compilador son provisionales. |
 
-Los once procesos de validación usaron `zink (PowerVR Rogue GM9446)` y terminaron con código 0. Se comprobaron **147 456 píxeles en 36 imágenes**, contando cada posición una sola vez por imagen. Se retiraron los archivos temporales. No hubo cambios de particiones, instalación de aplicaciones, ventanas visibles ni sustitución de bibliotecas del sistema.
+Las pruebas de 64 × 64 comprobaron **163 840 píxeles en 40 imágenes**. La [prueba de ventana](docs/window.md) comprueba otros **20 736 000 píxeles por proceso** en los búferes entregados por Android. Todos los procesos de validación usaron `zink (PowerVR Rogue GM9446)` y terminaron con código 0. Se retiraron los archivos temporales. No hubo cambios de particiones, instalación de aplicaciones, ventanas visibles ni sustitución de bibliotecas del sistema.
 
-Zink avisa de tres funciones ausentes relacionadas con polígonos sin relleno, bordes de textura y líneas. Las dos escenas evitan esas funciones. Miden exactitud, sin evaluar FPS, duración de batería, conformidad Khronos ni aceleración de SurfaceFlinger.
+Zink avisa de tres funciones ausentes relacionadas con polígonos sin relleno, bordes de textura y líneas. Las escenas evitan esas funciones. Miden exactitud, sin evaluar FPS, duración de batería, conformidad Khronos ni aceleración de SurfaceFlinger.
 
 ## Cómo se conecta todo
 
 ```text
-rose-egl   → EGL de Mesa → OpenGL ES 2.0 ─┐
-                                          ├→ Gallium Zink → Vulkan de ColorOS → GM9446
-rose-zink  → OSMesa      → OpenGL 2.1 ────┘
+rose-window → EGL de Mesa → GLES 2 → Zink → Vulkan de ColorOS → ventana → AImageReader
+rose-egl    → EGL de Mesa → GLES 2 → Zink → Vulkan de ColorOS → pbuffer
+rose-zink   → OSMesa      → GL 2.1 → Zink → Vulkan de ColorOS → búfer de OSMesa
 
-rose.cl    → mesa_clc → SPIR-V → pco_clc → programa USC local
+rose.cl     → mesa_clc → SPIR-V → pco_clc → programa USC local
 ```
 
 Zink traduce los comandos gráficos a Vulkan. En este teléfono el controlador de fábrica aporta Vulkan 1.1.131. En el kernel experimental hará falta un proveedor Vulkan operativo antes de poder reutilizar esa ruta.
@@ -43,8 +44,8 @@ python3 -B -m unittest discover -s tests -v
 Para construir la prueba de Android con Linux x86-64, Python 3.12 y el NDK r27d, prepara primero las [dependencias](docs/build.md).
 
 ```sh
-python3 tools/build.py egl --ndk "$ANDROID_NDK_ROOT" --out out/egl --fetch -j 4
-python3 tools/run_android.py out/egl/rose-egl --digest
+python3 tools/build.py window --ndk "$ANDROID_NDK_ROOT" --out out/window --fetch -j 4
+python3 tools/run_android.py out/window/rose-window --digest
 ```
 
 La compilación y el cálculo de la huella son locales. La ejecución en el teléfono es un paso explícito que requiere ADB autorizado y el modelo y sistema exactos. Consulta las [instrucciones de ejecución](docs/build.md#ejecutar-en-el-oppo) antes de usarlo.
@@ -52,6 +53,7 @@ La compilación y el cálculo de la huella son locales. La ejecución en el tel�
 ## Material del proyecto
 
 - [Compilación, herramientas y artefactos](docs/build.md)
+- [Ventana de Android, entrega de búferes y sincronización](docs/window.md)
 - [Resultados, fallos observados y correcciones](docs/results.md)
 - [Arquitectura, fuentes y siguientes hitos](docs/architecture.md)
 - [Versiones y huellas de los archivos originales](config/sources.json)

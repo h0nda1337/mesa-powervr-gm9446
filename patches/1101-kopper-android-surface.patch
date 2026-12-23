@@ -1,0 +1,221 @@
+diff --git a/include/kopper_interface.h b/include/kopper_interface.h
+--- a/include/kopper_interface.h
++++ b/include/kopper_interface.h
+@@ -84,6 +84,9 @@
+ struct kopper_loader_info {
+    union {
+       VkBaseOutStructure bos;
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++      VkAndroidSurfaceCreateInfoKHR anative;
++#endif
+ #ifdef VK_USE_PLATFORM_XCB_KHR
+       VkXcbSurfaceCreateInfoKHR xcb;
+ #endif
+diff --git a/src/gallium/drivers/zink/zink_instance.py b/src/gallium/drivers/zink/zink_instance.py
+--- a/src/gallium/drivers/zink/zink_instance.py
++++ b/src/gallium/drivers/zink/zink_instance.py
+@@ -41,6 +41,7 @@
+     Extension("VK_MVK_moltenvk",
+         nonstandard=True),
+     Extension("VK_KHR_surface"),
++    Extension("VK_KHR_android_surface"),
+     Extension("VK_EXT_headless_surface"),
+     Extension("VK_KHR_wayland_surface"),
+     Extension("VK_KHR_xcb_surface",
+diff --git a/src/gallium/drivers/zink/zink_kopper.h b/src/gallium/drivers/zink/zink_kopper.h
+--- a/src/gallium/drivers/zink/zink_kopper.h
++++ b/src/gallium/drivers/zink/zink_kopper.h
+@@ -48,7 +48,8 @@
+ enum kopper_type {
+    KOPPER_X11,
+    KOPPER_WAYLAND,
+-   KOPPER_WIN32
++   KOPPER_WIN32,
++   KOPPER_ANDROID
+ };
+ 
+ struct kopper_displaytarget
+diff --git a/src/gallium/drivers/zink/zink_kopper.c b/src/gallium/drivers/zink/zink_kopper.c
+--- a/src/gallium/drivers/zink/zink_kopper.c
++++ b/src/gallium/drivers/zink/zink_kopper.c
+@@ -46,6 +46,11 @@
+        cdt->type = KOPPER_WAYLAND;
+        break;
+ #endif
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++    case VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR:
++       cdt->type = KOPPER_ANDROID;
++       break;
++#endif
+ #ifdef VK_USE_PLATFORM_WIN32_KHR
+     case VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR:
+        cdt->type = KOPPER_WIN32;
+@@ -82,6 +87,14 @@
+        error = VKSCR(CreateWaylandSurfaceKHR)(screen->instance, &cdt->info.wl, NULL, &surface);
+        break;
+ #endif
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++    case VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR:
++       if (!screen->instance_info.have_KHR_android_surface ||
++           !screen->info.have_KHR_swapchain || !cdt->info.anative.window)
++          return VK_NULL_HANDLE;
++       error = VKSCR(CreateAndroidSurfaceKHR)(screen->instance, &cdt->info.anative, NULL, &surface);
++       break;
++#endif
+  #ifdef VK_USE_PLATFORM_WIN32_KHR
+     case VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR:
+        error = VKSCR(CreateWin32SurfaceKHR)(screen->instance, &cdt->info.win32, NULL, &surface);
+@@ -171,6 +184,11 @@
+ #ifdef VK_USE_PLATFORM_WAYLAND_KHR
+    case KOPPER_WAYLAND:
+       he = _mesa_hash_table_search(&screen->dts, cdt->info.wl.surface);
++      break;
++#endif
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++   case KOPPER_ANDROID:
++      he = _mesa_hash_table_search(&screen->dts, cdt->info.anative.window);
+       break;
+ #endif
+ #ifdef VK_USE_PLATFORM_WIN32_KHR
+@@ -209,8 +227,10 @@
+ {
+    VkResult error = VK_SUCCESS;
+    struct kopper_swapchain *cswap = CALLOC_STRUCT(kopper_swapchain);
+-   if (!cswap)
++   if (!cswap) {
++      *result = VK_ERROR_OUT_OF_HOST_MEMORY;
+       return NULL;
++   }
+    cswap->last_present_prune = 1;
+ 
+    bool has_alpha = cdt->info.has_alpha && (cdt->caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR);
+@@ -254,6 +274,24 @@
+       cswap->scci.imageExtent.width = cdt->caps.currentExtent.width;
+       cswap->scci.imageExtent.height = cdt->caps.currentExtent.height;
+       break;
++   case KOPPER_ANDROID:
++      /* Android may delegate alpha handling entirely to the native window. */
++      if (!(cdt->caps.supportedCompositeAlpha & cswap->scci.compositeAlpha) &&
++          (cdt->caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR))
++         cswap->scci.compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
++      /* This experiment supports a fixed-size RGBA8 Android BufferQueue. */
++      if (!(cdt->caps.supportedUsageFlags & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) ||
++          w < cdt->caps.minImageExtent.width || w > cdt->caps.maxImageExtent.width ||
++          h < cdt->caps.minImageExtent.height || h > cdt->caps.maxImageExtent.height ||
++          !(cdt->caps.supportedCompositeAlpha & cswap->scci.compositeAlpha)) {
++         *result = VK_ERROR_FORMAT_NOT_SUPPORTED;
++         free(cswap);
++         return NULL;
++      }
++      cswap->scci.imageUsage &= cdt->caps.supportedUsageFlags;
++      cswap->scci.imageExtent.width = w;
++      cswap->scci.imageExtent.height = h;
++      break;
+    case KOPPER_WAYLAND:
+       /* On Wayland, currentExtent is the special value (0xFFFFFFFF, 0xFFFFFFFF), indicating that the
+        * surface size will be determined by the extent of a swapchain targeting the surface. Whatever the
+@@ -302,6 +340,16 @@
+    cswap->acquires = calloc(cswap->num_images, sizeof(VkSemaphore));
+    cswap->inits = calloc(cswap->num_images, sizeof(bool));
+    cswap->presents = _mesa_hash_table_create_u32_keys(NULL);
++   if (!cswap->images || !cswap->acquires || !cswap->inits || !cswap->presents) {
++      free(cswap->images);
++      free(cswap->acquires);
++      free(cswap->inits);
++      cswap->images = NULL;
++      cswap->acquires = NULL;
++      cswap->inits = NULL;
++      cswap->num_images = 0;
++      return VK_ERROR_OUT_OF_HOST_MEMORY;
++   }
+    error = VKSCR(GetSwapchainImagesKHR)(screen->dev, cswap->swapchain, &cswap->num_images, cswap->images);
+    zink_screen_handle_vkresult(screen, error);
+    return error;
+@@ -354,6 +402,7 @@
+          case KOPPER_X11:
+             _mesa_hash_table_init(&screen->dts, screen, NULL, _mesa_key_pointer_equal);
+             break;
++         case KOPPER_ANDROID:
+          case KOPPER_WAYLAND:
+          case KOPPER_WIN32:
+             _mesa_hash_table_init(&screen->dts, screen, _mesa_hash_pointer, _mesa_key_pointer_equal);
+@@ -403,6 +452,28 @@
+    if (!cdt->surface)
+       goto out;
+ 
++   if (cdt->type == KOPPER_ANDROID) {
++      unsigned n = 0;
++      VkResult result = VKSCR(GetPhysicalDeviceSurfaceFormatsKHR)(screen->pdev, cdt->surface, &n, NULL);
++      if (result != VK_SUCCESS || !n)
++         goto out;
++      VkSurfaceFormatKHR *formats = calloc(n, sizeof(*formats));
++      if (!formats)
++         goto out;
++      result = VKSCR(GetPhysicalDeviceSurfaceFormatsKHR)(screen->pdev, cdt->surface, &n, formats);
++      bool supported = false;
++      if (result == VK_SUCCESS) {
++         for (unsigned i = 0; i < n; ++i) {
++            if (formats[i].format == cdt->formats[0] &&
++                formats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
++               supported = true;
++         }
++      }
++      free(formats);
++      if (!supported || !(cdt->present_modes & BITFIELD_BIT(VK_PRESENT_MODE_FIFO_KHR)))
++         goto out;
++   }
++
+    if (update_swapchain(screen, cdt, width, height) != VK_SUCCESS)
+       goto out;
+ 
+@@ -418,6 +489,11 @@
+       _mesa_hash_table_insert(&screen->dts, cdt->info.wl.surface, cdt);
+       break;
+ #endif
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++   case KOPPER_ANDROID:
++      _mesa_hash_table_insert(&screen->dts, cdt->info.anative.window, cdt);
++      break;
++#endif
+ #ifdef VK_USE_PLATFORM_WIN32_KHR
+    case KOPPER_WIN32:
+       _mesa_hash_table_insert(&screen->dts, cdt->info.win32.hwnd, cdt);
+@@ -431,8 +507,17 @@
+    *stride = cdt->stride;
+    return cdt;
+ 
+-//moar cleanup
+ out:
++   if (cdt->swapchain && cdt->swapchain->presents)
++      destroy_swapchain(screen, cdt->swapchain);
++   else if (cdt->swapchain) {
++      VKSCR(DestroySwapchainKHR)(screen->dev, cdt->swapchain->swapchain, NULL);
++      free(cdt->swapchain);
++   }
++   if (cdt->surface)
++      VKSCR(DestroySurfaceKHR)(screen->instance, cdt->surface, NULL);
++   util_queue_fence_destroy(&cdt->present_fence);
++   FREE(cdt);
+    return NULL;
+ }
+ 
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -1081,7 +1081,15 @@
+                                                          templ->height0,
+                                                          64, loader_private,
+                                                          &res->dt_stride);
+-         assert(res->obj->dt);
++         if (!res->obj->dt) {
++            /* loader_private allocated a placeholder, not a bound VkImage. */
++            util_dynarray_fini(&res->obj->desc_set_refs.refs);
++            FREE(res->obj->bo);
++            FREE(res->obj);
++            free(res->modifiers);
++            FREE_CL(res);
++            return NULL;
++         }
+       } else {
+          /* frontbuffer */
+          struct zink_resource *back = (void*)loader_private;

@@ -1,5 +1,7 @@
 # Validación física del 23 de diciembre de 2026
 
+Este informe recoge la validación de 64 × 64. Consulta por separado la [entrega a una ventana de Android de 1080 × 2400](window.md).
+
 ## Qué se midió
 
 Se usó un único OPPO Reno5 Lite CPH2205 con ColorOS `CPH2205_11_F.72`, su kernel de fábrica y el controlador Vulkan 5776728. Cada ejecución arrancó un proceso nuevo en un directorio temporal distinto. Cada registro publicado contiene una salida representativa de las ejecuciones con la misma salida filtrada. El informe omite identificadores personales y rutas de la máquina.
@@ -9,9 +11,10 @@ Se usó un único OPPO Reno5 Lite CPH2205 con ColorOS `CPH2205_11_F.72`, su kern
 | [OpenGL 2.1 mediante OSMesa](../data/rose-zink-f72.json) | 4 | 2 | 32 768 | 0 |
 | [EGL 1.5 y OpenGL ES 2.0](../data/rose-egl-f72.json) | 3 | 4 | 49 152 | 0 |
 | [EGL tras reconstruir con el script publicado](../data/rose-egl-rebuild-f72.json) | 4 | 4 | 65 536 | 0 |
-| **Total de validación** | **11** | **36 imágenes en total** | **147 456** | **0** |
+| [Regresión del pbuffer tras añadir la ventana](../data/rose-egl-regression-f72.json) | 1 | 4 | 16 384 | 0 |
+| **Total de validación a 64 × 64** | **12** | **40 imágenes en total** | **163 840** | **0** |
 
-La unidad de comparación es un píxel RGBA8 completo. Hay 4 096 posiciones por imagen y se exige igualdad de los cuatro canales. La doble lectura de OpenGL se cuenta una sola vez. Se repiten seis patrones para comprobar la consistencia entre procesos. Todas las ejecuciones de validación terminaron con `process_exit=0` y `temporary_directory_removed=yes`. Los intentos de desarrollo fallidos se documentan aparte.
+La unidad de comparación es un píxel RGBA8 completo. Hay 4 096 posiciones por imagen y se exige igualdad de los cuatro canales. La doble lectura de OpenGL se cuenta una sola vez. Se repiten los mismos patrones para comprobar la consistencia entre procesos. Todas las ejecuciones de validación terminaron con `process_exit=0` y `temporary_directory_removed=yes`. Los intentos de desarrollo fallidos se documentan aparte.
 
 ### OpenGL 2.1
 
@@ -42,11 +45,11 @@ Las cuatro imágenes prueban el patrón original, el reflejo horizontal, el vert
 
 ## Reconstrucción en Linux
 
-Se extrajeron los archivos originales fijados por SHA-256 y se aplicaron los parches en un directorio nuevo. La ejecución de `tools/build.py all` terminó correctamente. Los diez artefactos ARM64 enumerados en `SHA256SUMS` pasaron la comprobación. La ruta PowerVR generó además un programa USC de 28 palabras con metadatos para el BVNC esperado. Estos pasos de compilación se ejecutaron en Linux x86-64 bajo WSL 2. Ninguno simula la GPU.
+Se extrajeron los archivos originales fijados por SHA-256 y se aplicaron los parches en un directorio nuevo. En el [primer hito](https://github.com/h0nda1337/mesa-powervr-gm9446/commit/3823a101173b10b04e3af8dd84abea1e8d8d1695) la ejecución de `tools/build.py all` terminó correctamente y los diez artefactos ARM64 pasaron la comprobación. La ruta PowerVR generó además un programa USC de 28 palabras con metadatos para el BVNC esperado. Estos pasos de compilación se ejecutaron en Linux x86-64 bajo WSL 2. Ninguno simula la GPU.
 
 El ejecutable OpenGL reconstruido coincidió byte por byte con el validado. El primer paquete EGL y la reconstrucción completa dieron huellas distintas. Las dos bibliotecas que cambiaron, `libEGL_rose.so` y `zink_dri.so`, contenían, entre otras diferencias, rutas de fuente relativas distintas. Las otras tres piezas coincidieron. Se repitió la validación física tres veces con el paquete de la reconstrucción. La salida de las dos compilaciones coincide salvo la huella. El objetivo es reproducir el resultado funcional. Una compilación con otras herramientas, rutas u opciones puede generar una huella diferente.
 
-Una última ejecución de OpenGL y otra del paquete EGL reconstruido verificaron la versión final del ejecutor. Estas dos ejecuciones ya están incluidas en la tabla. El ejecutor exige ahora también una conexión USB física y la identificación completa del contexto y del renderizador en la salida del programa.
+Una cuarta ejecución de OpenGL y otra del paquete EGL reconstruido verificaron el control del dispositivo y del contexto del ejecutor. Estas dos ejecuciones ya están incluidas en la tabla. Tras incorporar el objetivo de ventana, se reconstruyó el pbuffer con la demo compartida y se repitió la prueba en el teléfono. Sólo cambió la huella del ejecutable dentro del paquete. Las cuatro bibliotecas coincidieron byte por byte con la reconstrucción previa.
 
 ## Límites
 

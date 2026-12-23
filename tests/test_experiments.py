@@ -56,7 +56,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_published_runs_and_negative_controls(self):
         cases = [(False, "rose-zink-f72"), (True, "rose-egl-f72"),
-                 (True, "rose-egl-rebuild-f72")]
+                 (True, "rose-egl-rebuild-f72"), (True, "rose-egl-regression-f72")]
         for egl, name in cases:
             with self.subTest(name=name):
                 report = record(name)
@@ -82,6 +82,48 @@ class RunnerTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     runner.single_stock_device()
                 self.assertFalse(any("push" in call.args for call in fake.call_args_list))
+
+    def test_android_bufferqueue(self):
+        report = record("rose-window-f72")
+        output = "\n".join(report["output"])
+        self.assertTrue(runner.complete_readback(True, output, 0, window=True))
+        self.assertFalse(runner.complete_readback(True, output, 0))
+        self.assertFalse(runner.complete_readback(True, output, 4, window=True))
+        self.assertFalse(runner.complete_readback(False, output, 0, window=True))
+        for old, new in (("buffers=6", "buffers=1"), ("buffers=6", "buffers=8"),
+                         ("sync_files=8", "sync_files=9"), ("stride=1088", "stride=1079"),
+                         ("1080x2400", "64x64"), ("frame=7", "frame=6"),
+                         ("2592000", "4096"), ("mismatches=0", "mismatches=1"),
+                         ("stage=queue", "ignored"), ("result=gm9446_window_ok", "")):
+            with self.subTest(old=old, new=new):
+                bad = output.replace(old, new)
+                self.assertNotEqual(output, bad)
+                self.assertFalse(runner.complete_readback(True, bad, 0, window=True))
+        # An acquisition may already be complete, in which case there is no fd.
+        self.assertTrue(runner.complete_readback(
+            True, output.replace("sync_files=8", "sync_files=0"), 0, window=True))
+
+    def test_payload_is_unambiguous(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            for name in ("rose-egl", "rose-window"):
+                (folder / name).touch()
+            with self.assertRaisesRegex(RuntimeError, "exactly one EGL"):
+                runner.payload(folder)
+
+    def test_reject_unexpected_directory(self):
+        calls = []
+
+        def shell(*args, **kwargs):
+            calls.append(args)
+            return 0, "/data/local/tmp", ""
+
+        with patch.object(runner, "payload", return_value=({}, {}, "test")), \
+                patch.object(runner, "single_stock_device", return_value=("A", shell)):
+            with self.assertRaisesRegex(RuntimeError, "Unexpected temporary directory"):
+                runner.run(Path("example-file"), "test")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0:2], ("toybox", "mktemp"))
 
     def test_payload_and_hash_checked_locally(self):
         with tempfile.TemporaryDirectory() as d:

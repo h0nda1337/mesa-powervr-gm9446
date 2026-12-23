@@ -44,11 +44,12 @@ export ANDROID_NDK_ROOT="$PWD/android-ndk-r27d"
 Ejecuta los comandos siguientes desde la raíz del repositorio. El archivo [sources.json](../config/sources.json) fija las URL, las huellas SHA-256 y el orden de los parches. Con `--fetch` sólo se descargan los tarballs que falten. Sin esa opción, coloca los originales en `cache/` o indica otro directorio con `--cache`. El script rechaza una huella incorrecta, un NDK de otra revisión o un directorio de salida que ya contiene archivos.
 
 ```sh
+python tools/build.py window --ndk "$ANDROID_NDK_ROOT" --out out/window --fetch -j 4
 python tools/build.py egl --ndk "$ANDROID_NDK_ROOT" --out out/egl --fetch -j 4
 python tools/build.py zink --ndk "$ANDROID_NDK_ROOT" --out out/gl --fetch -j 4
 ```
 
-También puedes construir las cuatro rutas con una sola orden. Usa una carpeta nueva.
+También puedes construir las cinco rutas con una sola orden. Usa una carpeta nueva.
 
 ```sh
 python tools/build.py all --ndk "$ANDROID_NDK_ROOT" --out out/full --fetch -j 4
@@ -57,12 +58,13 @@ python tools/build.py all --ndk "$ANDROID_NDK_ROOT" --out out/full --fetch -j 4
 
 | Objetivo | Artefactos relativos a `--out` | Uso |
 | --- | --- | --- |
+| `window` | `rose-window/` | Cinco archivos para la [prueba de ventana de Android](window.md) a 1080 × 2400. |
 | `egl` | `rose-egl/` | Cinco archivos que forman una prueba privada de EGL y OpenGL ES. |
 | `zink` | `android-legacy/src/gallium/rose-zink` | Un ejecutable OpenGL 2.1 con el frontend OSMesa. |
 | `zink-modern` | `android-zink/src/gallium/targets/dri/libgallium_dri.so`, `android-zink/src/egl/libEGL.so`, `android-zink/src/mesa/glapi/es2api/libGLESv2.so` | Referencia de compilación de Mesa 26.3.3. Incompatible con dos requisitos de Zink en F.72. |
 | `pvr` | `host-build/`, `rose-usc/`, `android-pvr/src/imagination/vulkan/libvulkan_powervr_mesa.so` | Herramientas nativas, programa USC y biblioteca experimental con inicialización GM9446 bloqueada. |
 
-La instalación de libdrm se limita al prefijo privado `android-prefix/` de cada compilación. Los argumentos exactos de Meson están en [config](../config). Los objetivos modernos usan cabeceras y bibliotecas auxiliares de compilación de Android. Nunca copies esos auxiliares al teléfono. Los scripts de ejecución sólo admiten las dos pruebas de Mesa 22.1.7.
+La instalación de libdrm se limita al prefijo privado `android-prefix/` de cada compilación. Los argumentos exactos de Meson están en [config](../config). El generador extrae un segundo árbol en `window-src/` para los parches de ventana. Así se conserva la configuración original del pbuffer. Los objetivos modernos usan cabeceras y bibliotecas auxiliares de compilación de Android. Nunca copies esos auxiliares al teléfono. El ejecutor sólo admite las tres pruebas de Mesa 22.1.7.
 
 ## Consultar Vulkan
 
@@ -77,11 +79,13 @@ La primera línea lee la muestra publicada. La segunda requiere un solo disposit
 
 Usa tus propios binarios. La huella identifica una compilación concreta, sin acreditar su origen. Usa ADB en el equipo donde se vea el único teléfono autorizado. Si compilas en WSL y usas ADB en Windows, copia el ejecutable o el directorio completo al equipo que lo vaya a ejecutar. Python sólo necesita la biblioteca estándar para esta etapa.
 
-Ejemplo de Bash para las carpetas separadas creadas arriba. Para `all` cambia ambos prefijos a `out/full`.
+Ejemplo de Bash para las carpetas separadas creadas arriba. Para `all` cambia los tres prefijos a `out/full`. Puedes ejecutar sólo el objetivo que quieras comprobar.
 
 ```sh
+WINDOW_DIR=out/window/rose-window
 EGL_DIR=out/egl/rose-egl
 GL_BIN=out/gl/android-legacy/src/gallium/rose-zink
+python tools/run_android.py "$WINDOW_DIR" --digest
 python tools/run_android.py "$EGL_DIR" --digest
 python tools/run_android.py "$GL_BIN" --digest
 ```
@@ -89,11 +93,12 @@ python tools/run_android.py "$GL_BIN" --digest
 Tras revisar cada huella y su procedencia, sustituye los marcadores por el valor respectivo.
 
 ```sh
+python tools/run_android.py "$WINDOW_DIR" --sha256 HUELLAWINDOW --run-on-stock
 python tools/run_android.py "$EGL_DIR" --sha256 HUELLAGLES --run-on-stock
 python tools/run_android.py "$GL_BIN" --sha256 HUELLAOPENGL --run-on-stock
 ```
 
-Para un directorio, la huella es el SHA-256 de cinco líneas ordenadas por nombre. Cada línea contiene el SHA-256 del archivo, dos espacios, su nombre y un salto LF. Para el ejecutable único se calcula directamente sobre sus bytes.
+Para un directorio, la huella es el SHA-256 de cinco líneas ordenadas por nombre. Cada línea contiene el SHA-256 del archivo, dos espacios, su nombre y un salto LF. Para el ejecutable único se calcula directamente sobre sus bytes. Conserva `rose-window/` y `rose-egl/` separados. Las bibliotecas llevan nombres iguales y están compiladas para rutas diferentes.
 
 El programa de ejecución comprueba `CPH2205`, `CPH2205_11_F.72`, `arm64-v8a` y arranque completo. Crea una carpeta única en `/data/local/tmp`, copia exclusivamente los archivos previstos y comprueba sus huellas también en el teléfono. Ejecuta el programa como usuario de ADB con un límite de 45 segundos. No solicita permisos de administrador. La ruta de bibliotecas se fija para el proceso de EGL y se conserva el cargador Vulkan del teléfono.
 

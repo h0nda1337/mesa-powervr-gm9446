@@ -1,0 +1,34 @@
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -2241,6 +2241,9 @@
+       zink_kopper_fixup_depth_buffer(ctx);
+       update_framebuffer_state(ctx, old_w, old_h);
+       ctx->swapchain_size.width = ctx->swapchain_size.height = 0;
++   } else if (has_swapchain && !screen->info.have_KHR_imageless_framebuffer) {
++      /* A fixed-size swapchain still rotates its concrete image views. */
++      update_framebuffer_state(ctx, ctx->fb_state.width, ctx->fb_state.height);
+    }
+ 
+    if (!ctx->fb_changed)
+diff --git a/src/gallium/drivers/zink/zink_surface.c b/src/gallium/drivers/zink/zink_surface.c
+--- a/src/gallium/drivers/zink/zink_surface.c
++++ b/src/gallium/drivers/zink/zink_surface.c
+@@ -347,6 +347,7 @@
+          VKSCR(DestroyImageView)(screen->dev, surface->old_swapchain[i], NULL);
+       for (unsigned i = 0; i < surface->swapchain_size; i++)
+          VKSCR(DestroyImageView)(screen->dev, surface->swapchain[i], NULL);
++      free(surface->old_swapchain);
+       free(surface->swapchain);
+    } else
+       VKSCR(DestroyImageView)(screen->dev, surface->image_view, NULL);
+@@ -459,7 +460,8 @@
+    struct kopper_displaytarget *cdt = res->obj->dt;
+    if (!cdt)
+       return; //dead swapchain
+-   if (res->obj->dt != surface->dt) {
++   if (cdt->swapchain != surface->dt) {
++      surface->dt = cdt->swapchain;
+       /* new swapchain: clear out previous old_swapchain and move current swapchain there */
+       for (unsigned i = 0; i < surface->old_swapchain_size; i++)
+          util_dynarray_append(&ctx->batch.state->dead_swapchains, VkImageView, surface->old_swapchain[i]);

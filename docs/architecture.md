@@ -2,12 +2,13 @@
 
 ## Dos rutas que responden preguntas distintas
 
-La primera ruta prueba si [Zink](https://docs.mesa3d.org/drivers/zink.html) puede traducir operaciones de OpenGL a Vulkan en este móvil. Los dos programas de prueba usan el cargador Vulkan del sistema y el controlador de ColorOS. La segunda explora el [controlador PowerVR de Mesa](https://docs.mesa3d.org/drivers/powervr.html) y su compilador PCO. Esta última todavía se limita al equipo de compilación.
+La primera ruta prueba si [Zink](https://docs.mesa3d.org/drivers/zink.html) puede traducir operaciones de OpenGL a Vulkan en este móvil. Las tres pruebas físicas usan el cargador Vulkan del sistema y el controlador de ColorOS. La segunda explora el [controlador PowerVR de Mesa](https://docs.mesa3d.org/drivers/powervr.html) y su compilador PCO. Esta última todavía se limita al equipo de compilación.
 
 ```text
 CPH2205 con ColorOS F.72
-  rose-egl   → libEGL_rose + libGLESv2_rose → DRI → zink_dri ┐
-  rose-zink  → frontend OSMesa → zink_create_screen ─────────┤
+  rose-window → EGL / GLES → DRI → Kopper → zink_dri ───────┐
+  rose-egl    → libEGL_rose + libGLESv2_rose → DRI → zink_dri ┤
+  rose-zink   → frontend OSMesa → zink_create_screen ─────────┤
                                                            ↓
                   libvulkan.so del equipo → controlador de ColorOS → GM9446
 
@@ -37,7 +38,7 @@ El identificador Vulkan se conserva tal como lo publica el controlador. El BVNC 
 
 El código generado en `src/gallium/drivers/zink/zink_device_info.c` de [Mesa 26.3.3](https://docs.mesa3d.org/relnotes/26.3.3.html) exige cinco extensiones para la versión Vulkan observada. F.72 anuncia `VK_KHR_maintenance1`, `VK_KHR_create_renderpass2` y `VK_KHR_descriptor_update_template`. Faltan **`VK_KHR_dynamic_rendering` y `VK_KHR_maintenance5`**. La biblioteca moderna se compiló como referencia. Las pruebas físicas usan [Mesa 22.1.7](https://docs.mesa3d.org/relnotes/22.1.7.html), cuyo control obligatorio de nombres pide `VK_KHR_maintenance1` y que conserva rutas para framebuffers con adjuntos concretos y sincronización sin semáforos de línea de tiempo.
 
-Pasar ese primer control permite intentar la creación del contexto. En ambas pruebas Zink advierte de que faltan `fillModeNonSolid`, `VK_EXT_custom_border_color` y `VK_EXT_line_rasterization`. Las escenas se limitan a triángulos rellenos y en la prueba de textura se usa `GL_CLAMP_TO_EDGE`. Se conserva el aviso para que una regresión en otras escenas no se confunda con un fallo del táctil o del panel.
+Pasar ese primer control permite intentar la creación del contexto. En las pruebas Zink advierte de que faltan `fillModeNonSolid`, `VK_EXT_custom_border_color` y `VK_EXT_line_rasterization`. Las escenas se limitan a triángulos rellenos y en las pruebas de textura se usa `GL_CLAMP_TO_EDGE`. Se conserva el aviso para que una regresión en otras escenas no se confunda con un fallo del táctil o del panel.
 
 ## Qué cambian los parches de Mesa 22.1.7
 
@@ -56,7 +57,7 @@ El [manifiesto de fuentes](../config/sources.json) fija la secuencia. Los modos 
 | [1009](../patches/1009-egl-zink-exports.patch) | Exporta sólo la entrada de Zink en el módulo DRI de la prueba. |
 | [1010](../patches/1010-egl-linux-fences.patch) | Usa las funciones Linux de sincronización de Mesa en la compilación sin plataforma Android. El NDK usado no exporta `sync_wait` como símbolo público. |
 
-En EGL, [egl_bundle.py](../tools/egl_bundle.py) valida las dependencias ELF de los cinco archivos. Las dependencias externas directas admitidas son `libc`, `libdl`, `libm`, `liblog`, `libz` y `libvulkan`. La selección del módulo Zink y la ruta de las bibliotecas privadas se restringen al proceso de prueba. Ambas demos fijan `GALLIUM_THREAD=0` para reducir las variables del experimento. Los [resultados](results.md) explican por qué ese ajuste por sí solo fue insuficiente.
+En EGL, [egl_bundle.py](../tools/egl_bundle.py) valida las dependencias ELF de los cinco archivos. Las dependencias externas directas admitidas para el pbuffer son `libc`, `libdl`, `libm`, `liblog`, `libz` y `libvulkan`. El [objetivo de ventana](window.md) aplica también los parches 1101 a 1103 y admite `libandroid` y `libmediandk`. La selección del módulo Zink y la ruta de las bibliotecas privadas se restringen al proceso de prueba. Las demos fijan `GALLIUM_THREAD=0` para reducir las variables del experimento. Los [resultados](results.md) explican por qué ese ajuste por sí solo fue insuficiente.
 
 ## PowerVR nativo
 
@@ -86,5 +87,5 @@ El [registro anterior de BloodRose con Linux 6.6.89](https://github.com/h0nda133
 1. **Kernel y firmware.** Confirmar un controlador de kernel operativo, memoria y sincronización funcionales e interfaz de usuario compatible. Conservar trazas de inicialización, cierre y recuperación normal.
 2. **Vulkan en el port.** Enumerar la GPU física, crear dispositivo y cola y verificar la lectura de una imagen conocida tras completar la cola. Registrar fallos de asignación y tiempos de espera. Descartar un renderizador por software.
 3. **Repetir estas escenas.** Adaptar la identificación de la plataforma de prueba de forma separada. El ejecutor actual está restringido a F.72. Verificar varios procesos, lecturas exactas y cierre completo en BloodRose.
-4. **Ventana real.** Validar buffers compartidos con Android, formatos, gralloc y señales de adquisición y entrega. Comprobar fotogramas sucesivos en pantalla y medir su cadencia.
+4. **Ventana visible.** En ColorOS ya se comprobó la entrega a un lector de imágenes de Android. Repetir esa prueba dentro del port y después validar una superficie visible, incluyendo gralloc, adquisición, entrega y cadencia en pantalla.
 5. **Interfaz del sistema.** Atribuir el trabajo de las capas a la GPU, distinguir composición por hardware de la composición por GPU y medir latencia, memoria y estabilidad. Comparar con el mismo recorrido de la interfaz usando la ruta de software. El nombre de un renderizador o una animación visualmente fluida por sí solos son insuficientes.

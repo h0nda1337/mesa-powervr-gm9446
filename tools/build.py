@@ -71,9 +71,10 @@ def build(args):
         raise SystemExit("Keep the download cache outside the output directory")
     legacy = args.target in ("zink", "all")
     egl = args.target in ("egl", "all")
+    window = args.target in ("window", "all")
     pvr = args.target in ("pvr", "all")
     modern = args.target in ("zink-modern", "all")
-    want = ["libdrm"] + (["legacy"] if legacy or egl else [])
+    want = ["libdrm"] + (["legacy"] if legacy or egl or window else [])
     if modern or pvr:
         want.append("mesa")
     archives = {k: obtain(SOURCES[k], cache, args.fetch) for k in want}
@@ -86,7 +87,13 @@ def build(args):
     if "PKG_CONFIG_PATH" in cross:
         cross.setdefault("PKG_CONFIG_PATH_FOR_BUILD", cross.pop("PKG_CONFIG_PATH"))
     cross.pop("LIBRARY_PATH", None)
-    sources = {k: prepare(SOURCES[k], archives[k], out, host) for k in want}
+    sources = {k: prepare(SOURCES[k], archives[k], out, host)
+               for k in want if k != "legacy" or legacy or egl}
+    if window:
+        # Keep WSI experiments separate from the known-good pbuffer tree.
+        opts = SOURCES["legacy"]
+        window_src = dict(opts, patches=opts["patches"] + opts["window_patches"])
+        sources["window"] = prepare(window_src, archives["legacy"], out / "window-src", host)
     prefix = out / "android-prefix"
     ini = out / "aarch64.ini"
     with ini.open("x") as fp:
@@ -111,6 +118,12 @@ def build(args):
         egl_dir = compile_tree("android-egl", "legacy")
         package = out / "rose-egl"
         run([sys.executable, ROOT / "tools/egl_bundle.py", ndk, egl_dir, package], out, host)
+        artifacts.extend(sorted(package.iterdir()))
+    if window:
+        window_dir = compile_tree("android-window", "window")
+        package = out / "rose-window"
+        run([sys.executable, ROOT / "tools/egl_bundle.py", ndk, window_dir, package, "--window"],
+            out, host)
         artifacts.extend(sorted(package.iterdir()))
     if modern:
         modern_dir = compile_tree("android-zink", "mesa")
@@ -140,7 +153,7 @@ def build(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", choices=("zink", "egl", "pvr", "zink-modern", "all"))
+    parser.add_argument("target", choices=("zink", "egl", "window", "pvr", "zink-modern", "all"))
     parser.add_argument("--ndk", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache", type=Path, default=ROOT / "cache")

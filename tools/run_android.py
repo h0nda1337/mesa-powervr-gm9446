@@ -42,7 +42,10 @@ def single_stock_device():
 def payload(binary):
     egl = binary.is_dir()
     if egl:
-        names = ("rose-egl", "libglapi.so", "libEGL_rose.so", "libGLESv2_rose.so", "zink_dri.so")
+        programs = [p for p in ("rose-egl", "rose-window") if (binary / p).is_file()]
+        if len(programs) != 1:
+            raise RuntimeError("Expected exactly one EGL demo in the directory")
+        names = (programs[0], "libglapi.so", "libEGL_rose.so", "libGLESv2_rose.so", "zink_dri.so")
         sources = {name: binary / name for name in names}
     else:
         sources = {"rose-zink": binary}
@@ -57,6 +60,8 @@ def payload(binary):
             raise RuntimeError("Wrong executable")
         if name == "rose-egl" and b"gm9446_egl_gles_ok" not in buf:
             raise RuntimeError("Wrong executable")
+        if name == "rose-window" and (b"gm9446_window_ok" not in buf or b"libmediandk.so\0" not in buf):
+            raise RuntimeError("Wrong Android window executable")
         hashes[name] = hashlib.sha256(buf).hexdigest()
     if egl:
         lines = "".join(f"{hashes[k]}  {k}\n" for k in sorted(hashes))
@@ -66,13 +71,26 @@ def payload(binary):
     return sources, hashes, fingerprint
 
 
-def complete_readback(egl, output, status):
+def complete_readback(egl, output, status, window=False):
     """Check the renderer, every frame and the exit code independently."""
     if status != 0:
         return False
     start = "stage=start frontend={} driver=zink mesa=22.1.7"
     renderer = "stage=context renderer=zink (PowerVR Rogue GM9446) version="
-    if egl:
+    if window:
+        queue = [s for s in output.splitlines() if s.startswith("stage=queue ")]
+        if not egl or len(queue) != 1:
+            return False
+        match = re.fullmatch(r"stage=queue buffers=[2-7] sync_files=[0-8] stride=(\d{4,5})", queue[0])
+        if not match or int(match[1]) < 1080:
+            return False
+        expected = [start.format("egl"), "stage=egl version=1.5 vendor=Mesa Project",
+                    "stage=reader format=RGBA8 size=1080x2400",
+                    renderer + "OpenGL ES 2.0 Mesa 22.1.7",
+                    "stage=draw shader=GLSL_ES_100 texture=RGBA8_2x2"]
+        expected.extend(f"stage=window frame={i} pixels=2592000 mismatches=0" for i in range(8))
+        expected.extend([queue[0], "result=gm9446_window_ok"])
+    elif egl:
         expected = [start.format("egl"), "stage=egl version=1.5 vendor=Mesa Project",
                     renderer + "OpenGL ES 2.0 Mesa 22.1.7",
                     "stage=draw shader=GLSL_ES_100 texture=RGBA8_2x2"]
@@ -97,7 +115,8 @@ def run(binary, sha256):
     folder = shell("toybox", "mktemp", "-d", "-p", "/data/local/tmp", "rose-zink.XXXXXXXX")[1]
     if not re.fullmatch(r"/data/local/tmp/rose-zink\.[a-zA-Z0-9]{6,12}", folder):
         raise RuntimeError("Unexpected temporary directory. Nothing uploaded.")
-    program = "rose-egl" if egl else "rose-zink"
+    window = "rose-window" in sources
+    program = "rose-window" if window else "rose-egl" if egl else "rose-zink"
     paths = {name: folder + "/" + name for name in sources}
     try:
         for name, source in sources.items():
@@ -116,7 +135,7 @@ def run(binary, sha256):
         if rc >= 0xffffff80:  # Older Windows adb sign-extends shell exit bytes.
             rc &= 255
         print(f"process_exit={rc}")
-        if not complete_readback(egl, out, rc):
+        if not complete_readback(egl, out, rc, window):
             raise RuntimeError("No complete GM9446 readback")
     finally:
         try:
@@ -131,7 +150,7 @@ def run(binary, sha256):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("binary", type=Path, help="trusted rose-zink file or rose-egl directory")
+    parser.add_argument("binary", type=Path, help="trusted rose-zink file or rose-egl/rose-window directory")
     parser.add_argument("--sha256", help="expected digest of your own build")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--digest", action="store_true", help="print digest locally without ADB")

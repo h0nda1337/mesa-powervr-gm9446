@@ -17,28 +17,32 @@ INPUTS = {
 PUBLIC = {"libc.so", "libdl.so", "libm.so", "liblog.so", "libz.so", "libvulkan.so"}
 
 
-def bundle(ndk, build, output):
+def bundle(ndk, build, output, window=False):
     tools = ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin"
     output.mkdir(parents=True, exist_ok=False)
     for name, relative in INPUTS.items():
         shutil.copyfile(build / relative, output / name)
-    program = output / "rose-egl"
+    program = output / ("rose-window" if window else "rose-egl")
+    extra = ["-DROSE_ANDROID_WINDOW", "-lmediandk", "-landroid"] if window else []
+    public = PUBLIC | ({"libandroid.so", "libmediandk.so"} if window else set())
     subprocess.run([tools / "aarch64-linux-android31-clang", "-std=gnu11", "-O2",
                     "-Wall", "-Wextra", "-Werror", ROOT / "demo/rose_egl.c",
                     "-o", program, "-L" + str(output), "-lEGL_rose", "-lGLESv2_rose",
-                    "-Wl,-rpath,$ORIGIN"], check=True)
-    for name in [*INPUTS, "rose-egl"]:
+                    *extra, "-Wl,-rpath,$ORIGIN"], check=True)
+    for name in [*INPUTS, program.name]:
         path = output / name
         subprocess.run([tools / "llvm-strip", "--strip-unneeded", path], check=True)
         info = subprocess.check_output([tools / "llvm-readelf", "-d", path], text=True)
         deps = set(re.findall(r"Shared library: \[([^\]]+)\]", info))
-        unknown = deps - PUBLIC - INPUTS.keys()
+        unknown = deps - public - INPUTS.keys()
         if not deps or unknown:
             raise SystemExit(f"Unexpected dependencies for {name}: {sorted(unknown)}")
         if name == "zink_dri.so" and "libvulkan.so" not in deps:
             raise SystemExit("Missing Vulkan loader")
-        if name == "rose-egl" and not {"libEGL_rose.so", "libGLESv2_rose.so"} <= deps:
+        if name == program.name and not {"libEGL_rose.so", "libGLESv2_rose.so"} <= deps:
             raise SystemExit("Not linked to the private Mesa libraries")
+        if window and name == program.name and not {"libmediandk.so", "libandroid.so"} <= deps:
+            raise SystemExit("Missing Android image reader APIs")
         print(f"{name} | {', '.join(sorted(deps))}")
 
 
@@ -47,5 +51,6 @@ if __name__ == "__main__":
     parser.add_argument("ndk", type=Path)
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--window", action="store_true")
     args = parser.parse_args()
-    bundle(args.ndk.resolve(), args.build.resolve(), args.output.resolve())
+    bundle(args.ndk.resolve(), args.build.resolve(), args.output.resolve(), args.window)

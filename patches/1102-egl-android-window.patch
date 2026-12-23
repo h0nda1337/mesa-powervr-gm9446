@@ -1,0 +1,282 @@
+diff --git a/src/egl/main/eglapi.c b/src/egl/main/eglapi.c
+--- a/src/egl/main/eglapi.c
++++ b/src/egl/main/eglapi.c
+@@ -408,7 +408,7 @@
+    case EGL_PLATFORM_SURFACELESS_MESA:
+       disp = _eglGetSurfacelessDisplay(native_display, attrib_list);
+       break;
+-#ifdef HAVE_ANDROID_PLATFORM
++#if defined(HAVE_ANDROID_PLATFORM) || defined(ROSE_ANDROID_WINDOW)
+    case EGL_PLATFORM_ANDROID_KHR:
+       disp = _eglGetAndroidDisplay(native_display, attrib_list);
+       break;
+diff --git a/src/egl/main/egldisplay.h b/src/egl/main/egldisplay.h
+--- a/src/egl/main/egldisplay.h
++++ b/src/egl/main/egldisplay.h
+@@ -324,7 +324,7 @@
+ _eglGetSurfacelessDisplay(void *native_display,
+                           const EGLAttrib *attrib_list);
+ 
+-#ifdef HAVE_ANDROID_PLATFORM
++#if defined(HAVE_ANDROID_PLATFORM) || defined(ROSE_ANDROID_WINDOW)
+ _EGLDisplay*
+ _eglGetAndroidDisplay(void *native_display,
+                          const EGLAttrib *attrib_list);
+diff --git a/src/egl/main/egldisplay.c b/src/egl/main/egldisplay.c
+--- a/src/egl/main/egldisplay.c
++++ b/src/egl/main/egldisplay.c
+@@ -591,7 +591,7 @@
+                           attrib_list);
+ }
+ 
+-#ifdef HAVE_ANDROID_PLATFORM
++#if defined(HAVE_ANDROID_PLATFORM) || defined(ROSE_ANDROID_WINDOW)
+ _EGLDisplay*
+ _eglGetAndroidDisplay(void *native_display,
+                           const EGLAttrib *attrib_list)
+diff --git a/src/egl/drivers/dri2/egl_dri2.c b/src/egl/drivers/dri2/egl_dri2.c
+--- a/src/egl/drivers/dri2/egl_dri2.c
++++ b/src/egl/drivers/dri2/egl_dri2.c
+@@ -1185,7 +1185,13 @@
+       ret = dri2_initialize_wayland(disp);
+       break;
+    case _EGL_PLATFORM_ANDROID:
++#ifdef ROSE_ANDROID_WINDOW
++      /* Reuse the private Zink loader. The Android surface owns the
++       * BufferQueue through Vulkan WSI rather than private gralloc APIs. */
++      ret = dri2_initialize_surfaceless(disp);
++#else
+       ret = dri2_initialize_android(disp);
++#endif
+       break;
+    default:
+       unreachable("Callers ensure we cannot get here.");
+diff --git a/src/egl/meson.build b/src/egl/meson.build
+--- a/src/egl/meson.build
++++ b/src/egl/meson.build
+@@ -126,7 +126,7 @@
+     incs_for_egl += include_directories('wayland/wayland-drm')
+   endif
+   if rose_egl
+-    deps_for_egl += dep_android
++    deps_for_egl += [dep_android, cc.find_library('android')]
+   elif with_platform_android
+     deps_for_egl += dep_android
+     files_egl += files('drivers/dri2/platform_android.c')
+diff --git a/src/egl/drivers/dri2/platform_surfaceless.c b/src/egl/drivers/dri2/platform_surfaceless.c
+--- a/src/egl/drivers/dri2/platform_surfaceless.c
++++ b/src/egl/drivers/dri2/platform_surfaceless.c
+@@ -36,6 +36,7 @@
+ #include "egl_dri2.h"
+ #include "loader.h"
+ #include "kopper_interface.h"
++#include <android/native_window.h>
+ 
+ static __DRIimage*
+ surfaceless_alloc_image(struct dri2_egl_display *dri2_dpy,
+@@ -163,6 +164,8 @@
+ 
+    dri2_dpy->core->destroyDrawable(dri2_surf->dri_drawable);
+ 
++   if (surf->Type == EGL_WINDOW_BIT && surf->NativeSurface)
++      ANativeWindow_release(surf->NativeSurface);
+    dri2_fini_surface(surf);
+    free(dri2_surf);
+    return EGL_TRUE;
+@@ -176,7 +179,105 @@
+                                   attrib_list);
+ }
+ 
++/* Private Android experiment. Only a fixed RGBA8 window and FIFO mode. */
++static _EGLSurface *
++rose_create_window(_EGLDisplay *disp, _EGLConfig *conf, void *native,
++                   const EGLint *attribs)
++{
++   struct dri2_egl_display *dpy = dri2_egl_display(disp);
++   ANativeWindow *window = native;
++   if (!window || !dpy->kopper || disp->Platform != _EGL_PLATFORM_ANDROID ||
++       ANativeWindow_getFormat(window) != WINDOW_FORMAT_RGBA_8888) {
++      _eglError(EGL_BAD_NATIVE_WINDOW, "Expected an Android RGBA8 window");
++      return NULL;
++   }
++   struct dri2_egl_surface *surf = calloc(1, sizeof(*surf));
++   if (!surf) {
++      _eglError(EGL_BAD_ALLOC, "eglCreateWindowSurface");
++      return NULL;
++   }
++   if (!dri2_init_surface(&surf->base, disp, EGL_WINDOW_BIT, conf, attribs, false, window)) {
++      free(surf);
++      return NULL;
++   }
++   const __DRIconfig *config = dri2_get_dri_config(dri2_egl_config(conf), EGL_WINDOW_BIT,
++                                                  surf->base.GLColorspace);
++   surf->base.Width = ANativeWindow_getWidth(window);
++   surf->base.Height = ANativeWindow_getHeight(window);
++   if (!config || surf->base.Width <= 0 || surf->base.Height <= 0 ||
++       surf->base.GLColorspace != EGL_GL_COLORSPACE_LINEAR_KHR) {
++      _eglError(EGL_BAD_MATCH, "Expected a fixed linear RGBA8 window");
++      goto fail;
++   }
++   ANativeWindow_acquire(window);
++   if (!dri2_create_drawable(dpy, config, surf, surf)) {
++      ANativeWindow_release(window);
++      goto fail;
++   }
++   return &surf->base;
++fail:
++   dri2_fini_surface(&surf->base);
++   free(surf);
++   return NULL;
++}
++
++static void
++rose_surface_info(void *draw, struct kopper_loader_info *ci)
++{
++   struct dri2_egl_surface *surf = draw;
++   if (surf->base.Type == EGL_WINDOW_BIT) {
++      ci->anative = (VkAndroidSurfaceCreateInfoKHR) {
++         .sType = VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR,
++         .window = surf->base.NativeSurface,
++      };
++      ci->has_alpha = true;
++   }
++}
++
++static EGLBoolean
++rose_swap_buffers(_EGLDisplay *disp, _EGLSurface *surface)
++{
++   struct dri2_egl_display *dpy = dri2_egl_display(disp);
++   struct dri2_egl_surface *surf = dri2_egl_surface(surface);
++   if (surface->Type != EGL_WINDOW_BIT)
++      return EGL_TRUE;
++   ANativeWindow *window = surface->NativeSurface;
++   if (ANativeWindow_getWidth(window) != surface->Width ||
++       ANativeWindow_getHeight(window) != surface->Height)
++      return _eglError(EGL_BAD_SURFACE, "Window resized");
++   if (dpy->kopper->swapBuffers(surf->dri_drawable) < 0)
++      return _eglError(EGL_BAD_SURFACE, "Kopper swap failed");
++   return EGL_TRUE;
++}
++
++static bool
++rose_add_window_configs(_EGLDisplay *disp)
++{
++   struct dri2_egl_display *dpy = dri2_egl_display(disp);
++   const EGLint attrs[] = { EGL_NATIVE_VISUAL_ID, WINDOW_FORMAT_RGBA_8888, EGL_NONE };
++   const int shifts[] = { 0, 8, 16, 24 };
++   const unsigned sizes[] = { 8, 8, 8, 8 };
++   int count = 0;
++   dpy->min_swap_interval = dpy->max_swap_interval = dpy->default_swap_interval = 1;
++   for (int i = 0; dpy->driver_configs[i]; ++i) {
++      unsigned db = 0, samples = 0;
++      const __DRIconfig *cfg = dpy->driver_configs[i];
++      if (!dpy->core->getConfigAttrib(cfg, __DRI_ATTRIB_DOUBLE_BUFFER, &db) || !db)
++         continue;
++      dpy->core->getConfigAttrib(cfg, __DRI_ATTRIB_SAMPLES, &samples);
++      if (samples)
++         continue;
++      struct dri2_egl_config *added = dri2_add_config(disp, cfg, count + 1,
++                                                      EGL_WINDOW_BIT, attrs, shifts, sizes);
++      if (added && added->base.ConfigID == count + 1)
++         count++;
++   }
++   return count > 0;
++}
++
+ static const struct dri2_egl_display_vtbl dri2_surfaceless_display_vtbl = {
++   .create_window_surface = rose_create_window,
++   .swap_buffers = rose_swap_buffers,
+    .create_pbuffer_surface = dri2_surfaceless_create_pbuffer_surface,
+    .destroy_surface = surfaceless_destroy_surface,
+    .create_image = dri2_create_image_khr,
+@@ -193,6 +294,8 @@
+ {
+    /* Note: loaderPrivate is _EGLDisplay* */
+    switch (cap) {
++   case DRI_LOADER_CAP_RGBA_ORDERING:
++      return ((_EGLDisplay *)loaderPrivate)->Platform == _EGL_PLATFORM_ANDROID;
+    case DRI_LOADER_CAP_FP16:
+       return 1;
+    default:
+@@ -203,7 +306,7 @@
+ static const __DRIkopperLoaderExtension kopper_loader_extension = {
+     .base = { __DRI_KOPPER_LOADER, 1 },
+ 
+-    .SetSurfaceCreateInfo   = NULL,
++    .SetSurfaceCreateInfo   = rose_surface_info,
+ };
+ 
+ static const __DRIimageLoaderExtension image_loader_extension = {
+@@ -350,6 +453,10 @@
+       goto cleanup;
+    }
+ 
++   const bool window = disp->Platform == _EGL_PLATFORM_ANDROID;
++   if (window)
++      dri2_dpy->loader_extensions = swrast_loader_extensions;
++
+    if (!dri2_create_screen(disp)) {
+       err = "DRI2: failed to create screen";
+       goto cleanup;
+@@ -366,7 +473,8 @@
+ #endif
+    dri2_set_WL_bind_wayland_display(disp);
+ 
+-   if (!dri2_add_pbuffer_configs_for_visuals(disp)) {
++   if (window ? (!dri2_dpy->kopper || !rose_add_window_configs(disp))
++              : !dri2_add_pbuffer_configs_for_visuals(disp)) {
+       err = "DRI2: failed to add configs";
+       goto cleanup;
+    }
+diff --git a/src/gallium/frontends/dri/kopper.c b/src/gallium/frontends/dri/kopper.c
+--- a/src/gallium/frontends/dri/kopper.c
++++ b/src/gallium/frontends/dri/kopper.c
+@@ -122,6 +122,10 @@
+    &dri2FenceExtension.base,
+    &dri2Robustness.base,
+    &driVkImageExtensionSw.base,
++#ifdef ROSE_ANDROID_WINDOW
++   /* Android WSI can use Kopper without DRM format modifiers. */
++   &driKopperExtension.base,
++#endif
+    &dri2FlushControlExtension.base,
+    &driVkFlushExtension.base,
+    NULL
+@@ -501,6 +505,12 @@
+    struct kopper_screen *kscreen = (struct kopper_screen*)drawable->sPriv->driverPrivate;
+ 
+    bool is_window = cdraw->is_window;
++#ifdef ROSE_ANDROID_WINDOW
++   /* Keep the image loader for RGBA capability discovery, but only
++    * Vulkan WSI may allocate buffers for this native window. */
++   if (is_window && cdraw->info.bos.sType == VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR)
++      image = NULL;
++#endif
+    bool is_pixmap = !is_window && cdraw->info.bos.sType == VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR;
+ 
+    width  = drawable->dPriv->w;
+@@ -895,6 +905,24 @@
+       sPriv->kopper_loader->SetSurfaceCreateInfo(dPriv->loaderPrivate,
+                                                  &drawable->info);
+    drawable->is_window = !isPixmap && drawable->info.bos.sType != 0;
++#ifdef ROSE_ANDROID_WINDOW
++   if (drawable->is_window &&
++       drawable->info.bos.sType == VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR) {
++      /* Validate WSI while eglCreateWindowSurface can still report failure.
++       * This fixed, single-sample back buffer uses neither an image-loader
++       * import nor a multisample blit, so it needs no current GL context. */
++      int x, y;
++      const enum st_attachment_type back = ST_ATTACHMENT_BACK_LEFT;
++      get_drawable_info(dPriv, &x, &y, &dPriv->w, &dPriv->h);
++      if (dPriv->w > 0 && dPriv->h > 0 && drawable->base.stvis.samples <= 1)
++         kopper_allocate_textures(NULL, &drawable->base, &back, 1);
++      if (!drawable->base.textures[back]) {
++         dri_destroy_buffer(dPriv);
++         dPriv->driverPrivate = NULL;
++         return FALSE;
++      }
++   }
++#endif
+ 
+    return TRUE;
+ }

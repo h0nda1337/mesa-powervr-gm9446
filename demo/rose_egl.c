@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  * Off-screen EGL + GLES exercise for a private Mesa/Zink bundle on Android.
- * No Android window, input events, system settings or frame dumps.
+ * A pbuffer by default. The optional Android window goes to an image reader.
  */
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
@@ -10,12 +10,25 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { WIDTH = 64, HEIGHT = 64, NPIXELS = WIDTH * HEIGHT };
 static const GLubyte texels[4][4] = {
    {0x03, 0x01, 0x00, 0xff}, {0x80, 0x32, 0x19, 0xff},
    {0xe9, 0x78, 0x39, 0xff}, {0xf2, 0xe6, 0xdf, 0xff}
 };
+#ifdef ROSE_ANDROID_WINDOW
+enum { WIDTH = 1080, HEIGHT = 2400, NPIXELS = WIDTH * HEIGHT };
+static const GLubyte alternate[4][4] = {
+   {0x15, 0x09, 0x03, 0xff}, {0x46, 0x1a, 0x0b, 0xff},
+   {0x66, 0x27, 0x12, 0xff}, {0xc3, 0xaa, 0xa0, 0xff}
+};
+#include "rose_window.h"
+#define FRAME_COUNT 8
+#define FRAME_TYPE "window"
+#else
+enum { WIDTH = 64, HEIGHT = 64, NPIXELS = WIDTH * HEIGHT };
 static GLubyte pixels[NPIXELS][4];
+#define FRAME_COUNT 4
+#define FRAME_TYPE "gles"
+#endif
 
 static GLuint
 shader(GLenum type, const char *source)
@@ -47,11 +60,20 @@ exercise(void)
       "void main() { gl_Position = vec4(pos,0.0,1.0); }\n";
    const char *fs =
       "#version 100\n"
+#ifdef ROSE_ANDROID_WINDOW
+      "precision highp float;\n"
+      "uniform vec2 viewport;\n"
+#else
       "precision mediump float;\n"
+#endif
       "uniform sampler2D image;\n"
       "uniform vec2 flip;\n"
       "void main() {\n"
+#ifdef ROSE_ANDROID_WINDOW
+      "  vec2 uv = gl_FragCoord.xy / viewport;\n"
+#else
       "  vec2 uv = gl_FragCoord.xy / vec2(64.0,64.0);\n"
+#endif
       "  gl_FragColor = texture2D(image, mix(uv,vec2(1.0)-uv,flip));\n"
       "}\n";
    GLuint v = shader(GL_VERTEX_SHADER, vs);
@@ -78,6 +100,12 @@ exercise(void)
    if (sampler < 0 || flip < 0)
       goto done;
    glUniform1i(sampler, 0);
+#ifdef ROSE_ANDROID_WINDOW
+   GLint viewport = glGetUniformLocation(program, "viewport");
+   if (viewport < 0)
+      goto done;
+   glUniform2f(viewport, WIDTH, HEIGHT);
+#endif
    glGenBuffers(1, &vertices);
    glBindBuffer(GL_ARRAY_BUFFER, vertices);
    glBufferData(GL_ARRAY_BUFFER, sizeof(triangle), triangle, GL_STATIC_DRAW);
@@ -95,28 +123,46 @@ exercise(void)
    glViewport(0, 0, WIDTH, HEIGHT);
    glClearColor(0.0f, 1.0f, 0.0f, 1.0f);
    puts("stage=draw shader=GLSL_ES_100 texture=RGBA8_2x2");
-   for (unsigned frame = 0; frame < 4; ++frame) {
-      glUniform2f(flip, frame & 1, frame >> 1);
+   for (unsigned frame = 0; frame < FRAME_COUNT; ++frame) {
+      unsigned orientation = frame % 4;
+#ifdef ROSE_ANDROID_WINDOW
+      if (frame == 4)
+         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 2, 2, GL_RGBA, GL_UNSIGNED_BYTE, alternate);
+#endif
+      glUniform2f(flip, orientation & 1, orientation >> 1);
       glClear(GL_COLOR_BUFFER_BIT);
       glDrawArrays(GL_TRIANGLES, 0, 3);
+      unsigned mismatch = 0;
+#ifdef ROSE_ANDROID_WINDOW
+      if (!eglSwapBuffers(eglGetCurrentDisplay(), eglGetCurrentSurface(EGL_DRAW)) ||
+          !read_window(frame, &mismatch))
+         goto done;
+#else
       glFinish();
       memset(pixels, 0x55, sizeof(pixels));
       glReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+#endif
       GLenum err = glGetError();
       if (err != GL_NO_ERROR) {
          fprintf(stderr, "stage=gles frame=%u error=0x%x\n", frame, err);
          goto done;
       }
-      unsigned mismatch = 0;
+#ifndef ROSE_ANDROID_WINDOW
       for (unsigned i = 0; i < NPIXELS; ++i) {
          unsigned q = (i % WIDTH >= WIDTH / 2) + 2 * (i / WIDTH >= HEIGHT / 2);
-         if (memcmp(pixels[i], texels[q ^ frame], 4))
+         if (memcmp(pixels[i], texels[q ^ orientation], 4))
             ++mismatch;
       }
-      printf("stage=gles frame=%u pixels=%d mismatches=%u\n", frame, NPIXELS, mismatch);
+#endif
+      printf("stage=" FRAME_TYPE " frame=%u pixels=%d mismatches=%u\n", frame, NPIXELS, mismatch);
       if (mismatch)
          goto done;
    }
+#ifdef ROSE_ANDROID_WINDOW
+   printf("stage=queue buffers=%u sync_files=%u stride=%u\n", buffers, sync_files, row_stride);
+   if (buffers < 2 || buffers >= FRAME_COUNT)
+      goto done;
+#endif
    ok = 1;
 done:
    glDisableVertexAttribArray(0);
@@ -146,7 +192,13 @@ main(int argc, char **argv)
        setenv("GALLIUM_THREAD", "0", 1))
       return 2;
 
+#ifdef ROSE_ANDROID_WINDOW
+   EGLDisplay dpy = eglGetPlatformDisplay(EGL_PLATFORM_ANDROID_KHR, NULL, NULL);
+   const EGLint surface_type = EGL_WINDOW_BIT;
+#else
    EGLDisplay dpy = eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA, NULL, NULL);
+   const EGLint surface_type = EGL_PBUFFER_BIT;
+#endif
    EGLSurface surface = EGL_NO_SURFACE;
    EGLContext ctx = EGL_NO_CONTEXT;
    EGLint major, minor, count = 0;
@@ -161,15 +213,25 @@ main(int argc, char **argv)
    if (!vendor || !strstr(vendor, "Mesa") || !eglBindAPI(EGL_OPENGL_ES_API))
       goto done;
    EGLint attrs[] = {
-      EGL_SURFACE_TYPE, EGL_PBUFFER_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+      EGL_SURFACE_TYPE, surface_type, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
       EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
       EGL_NONE
    };
    if (!eglChooseConfig(dpy, attrs, &config, 1, &count) || count != 1)
       goto done;
-   EGLint buffer[] = {EGL_WIDTH, WIDTH, EGL_HEIGHT, HEIGHT, EGL_NONE};
    EGLint context[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
+#ifdef ROSE_ANDROID_WINDOW
+   if (!open_reader())
+      goto done;
+   surface = eglCreateWindowSurface(dpy, config, window, NULL);
+   if (surface == EGL_NO_SURFACE) {
+      fprintf(stderr, "stage=window_create error=0x%x\n", eglGetError());
+      goto done;
+   }
+#else
+   EGLint buffer[] = {EGL_WIDTH, WIDTH, EGL_HEIGHT, HEIGHT, EGL_NONE};
    surface = eglCreatePbufferSurface(dpy, config, buffer);
+#endif
    ctx = eglCreateContext(dpy, config, EGL_NO_CONTEXT, context);
    if (surface == EGL_NO_SURFACE || ctx == EGL_NO_CONTEXT ||
        !eglMakeCurrent(dpy, surface, surface, ctx))
@@ -195,6 +257,12 @@ done:
       ok = 0;
    if (!eglReleaseThread())
       ok = 0;
+#ifdef ROSE_ANDROID_WINDOW
+   if (reader)
+      AImageReader_delete(reader);
+   puts(ok ? "result=gm9446_window_ok" : "result=window_failed");
+#else
    puts(ok ? "result=gm9446_egl_gles_ok" : "result=egl_failed");
+#endif
    return ok ? 0 : 4;
 }

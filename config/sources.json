@@ -20,6 +20,11 @@
       "1008-egl-dri-kopper",
       "1009-egl-zink-exports",
       "1010-egl-linux-fences"
+    ],
+    "window_patches": [
+      "1101-kopper-android-surface",
+      "1102-egl-android-window",
+      "1103-zink-swapchain-framebuffer"
     ]
   },
   "mesa": {
