@@ -5,6 +5,7 @@
 #include "rose_scene.h"
 #include "rose_clock.h"
 #include <android/log.h>
+#include <android/window.h>
 #include <android_native_app_glue.h>
 #include <dlfcn.h>
 #include <limits.h>
@@ -21,8 +22,23 @@ struct panel {
    struct rose_clock clock;
    uint64_t start;
    unsigned frames;
-   int active, focused, done;
+   int active, focused, done, keep_on;
 };
+
+/* The demo can outlast the user's idle timeout. Keep only this visible,
+ * focused window awake. Never change Android's device-wide timeout. */
+static void
+update_screen(struct android_app *app)
+{
+   struct panel *p = app->userData;
+   int on = p->scene && p->active && p->focused && !p->done;
+   if (on == p->keep_on)
+      return;
+   p->keep_on = on;
+   ANativeActivity_setWindowFlags(app->activity, on ? AWINDOW_FLAG_KEEP_SCREEN_ON : 0,
+                                  on ? 0 : AWINDOW_FLAG_KEEP_SCREEN_ON);
+   REPORT("stage=window keep_screen_on=%d",on);
+}
 
 static uint64_t
 clock_ns(void)
@@ -40,6 +56,7 @@ finish(struct android_app *app, const char *reason)
    if (p->done)
       return;
    p->done = 1;
+   update_screen(app);
    REPORT("stage=finish reason=%s swaps=%u missed=%u",reason,p->frames,p->clock.missed);
    ANativeActivity_finish(app->activity);
 }
@@ -94,6 +111,7 @@ command(struct android_app *app, int32_t cmd)
    default:
       break;
    }
+   update_screen(app);
 }
 
 int
@@ -161,6 +179,7 @@ android_main(struct android_app *app)
          source->process(app,source);
    }
    release(app);
+   update_screen(app);
    app->onAppCmd = NULL;
    app->userData = NULL;
 }

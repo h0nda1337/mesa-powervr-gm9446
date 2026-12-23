@@ -53,7 +53,7 @@ Una cuarta ejecución de OpenGL y otra del paquete EGL reconstruido verificaron 
 
 ## Escena con geometría y profundidad
 
-La [rosa 3D de prueba](scene.md) utiliza el mismo renderizador que la actividad nativa. Su [archivo de salida](rose-f72.png) procede del búfer del lector de imágenes de Android. Las huellas regionales y los controles de profundidad son pruebas independientes de las comparaciones de color exacto. El presupuesto de 30 Hz se verificó durante 360 fotogramas en movimiento después de preparar dos dibujos por proceso. La presentación en el panel sigue pendiente.
+La [rosa 3D de prueba](scene.md) utiliza el mismo renderizador que la actividad nativa. Su [archivo de salida](rose-f72.png) procede del búfer del lector de imágenes de Android. Las huellas regionales y los controles de profundidad son pruebas independientes de las comparaciones de color exacto. El presupuesto de 30 Hz se verificó durante 360 fotogramas en movimiento después de preparar dos dibujos por proceso. La [prueba visible](panel.md) confirmó la presentación en ColorOS.
 
 ## Comparación de un patrón entre tres rutas
 
@@ -61,4 +61,4 @@ En [15 procesos del Oppo](compare.md) se compararon 17 imágenes por proceso. Vu
 
 ## Límites
 
-La prueba establece que pequeñas operaciones OpenGL y GLES funcionaron fuera de pantalla mediante Zink y el Vulkan de la GM9446 en F.72. La referencia en CPU comprueba los píxeles leídos. No hay capturas de pantalla, medidas de consumo, contadores de ocupación de la GPU, prueba de compatibilidad general ni una ventana presentada por SurfaceFlinger. La [secuencia de validación pendiente](architecture.md#siguientes-hitos-para-bloodrose) distingue estos resultados de la aceleración de Android en el kernel de BloodRose.
+La prueba establece que pequeñas operaciones OpenGL y GLES funcionaron fuera de pantalla mediante Zink y el Vulkan de la GM9446 en F.72. La referencia en CPU comprueba los píxeles leídos. No hay capturas de pantalla, medidas de consumo, contadores de ocupación de la GPU, ni prueba de compatibilidad general. La [prueba del panel](panel.md) mide la presentación mediante SurfaceFlinger. La [secuencia de validación pendiente](architecture.md#siguientes-hitos-para-bloodrose) distingue estos resultados de la aceleración de Android en el kernel de BloodRose.

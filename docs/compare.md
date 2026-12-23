@@ -1,6 +1,6 @@
 # La misma imagen en Vulkan, Zink y GLES de fábrica
 
-**OPPO Reno5 Lite CPH2205, ColorOS F.72, PowerVR Rogue GM9446.** El 23 de diciembre de 2026 las tres rutas reprodujeron el mismo patrón. Las 255 imágenes de la serie final coincidieron píxel por píxel con la referencia. Son ensayos en memoria o en una ventana privada de Android. El siguiente paso visible es la [rosa en el panel](scene.md).
+**OPPO Reno5 Lite CPH2205, ColorOS F.72, PowerVR Rogue GM9446.** El 23 de diciembre de 2026 las tres rutas reprodujeron el mismo patrón. Las 255 imágenes de la serie final coincidieron píxel por píxel con la referencia. Son ensayos en memoria o en una ventana privada de Android. La [rosa en el panel](panel.md) se probó después.
 
 | Ejecución | Procesos | Imágenes | Píxeles RGBA verificados | Muestras contadas por la consulta Vulkan |
 | --- | ---: | ---: | ---: | ---: |

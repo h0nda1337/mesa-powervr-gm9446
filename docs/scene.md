@@ -1,6 +1,6 @@
 # Una rosa 3D en la PowerVR GM9446
 
-**La GPU del Reno5 Lite produjo esta imagen en ColorOS F.72.** La ventana envió los fotogramas a un lector de Android fuera del panel. La aplicación visible y el port con Linux 6.6.89 necesitan sus propias pruebas.
+**La GPU del Reno5 Lite produjo esta imagen en ColorOS F.72.** El PNG procede del lector fuera de pantalla. La [prueba visible](panel.md) midió por separado la presentación de la rosa en el panel.
 
 <p align="center"><a href="rose-f72.png"><img src="rose-f72.png" width="290" alt="Rosa tridimensional naranja de BloodRose entre dos órbitas, con los nombres de Mesa, Zink y la PowerVR GM9446"></a></p>
 
@@ -85,11 +85,11 @@ Los datos preservan las mediciones y las huellas de las siete compilaciones suce
 | 3 | 16,808 | 17,869 | 23,056 | 0 | 0 |
 | 4 | 16,785 | 18,379 | 21,514 | 0 | 0 |
 
-En estas series, **360 de 360 imágenes en movimiento** quedaron dentro de 33,33 ms. Se ensayaron tres segundos por proceso. La visibilidad, el ritmo del panel y el consumo sostenido requieren una prueba de la aplicación en primer plano.
+En estas series, **360 de 360 imágenes en movimiento** quedaron dentro de 33,33 ms. Se ensayaron tres segundos por proceso. La [prueba de la actividad](panel.md) midió después la cadencia en pantalla.
 
 ## Preparar la prueba visible
 
-El [ensayo de duración completa](sustain.md) ya probó 1 350 cuadros en movimiento por ejecución con las cinco bibliotecas del APK. El ejecutable de diagnóstico incorpora `--sustain` desde esa revisión y tiene una huella distinta de la versión `clock` inicial. Se comprobó de nuevo la [escena corta y su captura](../data/scene-recheck-f72.json). El PNG coincide byte por byte con el publicado. Sigue pendiente observar la presentación en el panel.
+El [ensayo de duración completa](sustain.md) ya probó 1 350 cuadros en movimiento por ejecución con las cinco bibliotecas del APK 0.1. El ejecutable de diagnóstico incorpora `--sustain` desde esa revisión y tiene una huella distinta de la versión `clock` inicial. Se comprobó de nuevo la [escena corta y su captura](../data/scene-recheck-f72.json). El PNG coincide byte por byte con el publicado. La [versión 0.2](panel.md) actualizó la gestión de la ventana en `librose_panel.so` y conservó las cuatro bibliotecas gráficas.
 
 La [actividad nativa](../scene/android_main.c) utiliza la interfaz [NativeActivity del NDK](https://developer.android.com/ndk/reference/group/native-activity). El [manifiesto](../scene/AndroidManifest.xml) pide orientación vertical y bibliotecas extraídas. No solicita permisos. La compilación local se verificó con AAPT2 de Ubuntu, recursos de plataforma identificados como API 33, OpenJDK 21, zipalign y apksigner 31.0.2. El manifiesto especifica API mínima 31 y objetivo 34.
 
@@ -104,4 +104,4 @@ python3 -B tools/pack_panel.py out/scene/rose-preview \
 
 El [empaquetador](../tools/pack_panel.py) genera una identidad de prueba temporal por compilación. [Alinea el APK](https://developer.android.com/tools/zipalign) antes de [firmarlo y verificarlo](https://developer.android.com/tools/apksigner), comprueba el manifiesto y coteja las cinco bibliotecas arm64. La clave de prueba no se conserva. Un APK reconstruido se firma con otra identidad y no sirve como actualización directa de un APK anterior. El empaquetador no instala ni abre nada.
 
-La actividad apunta a 30 Hz, deja de dibujar sin foco, libera la ventana al perderla y finaliza la demostración a los 45 segundos de reloj desde el inicio del dibujo si permanece activa. Al volver del segundo plano se comprueba también el tiempo transcurrido. No reinicia el teléfono. El criterio de la siguiente prueba es ver la rosa y ambos puntos moviéndose sobre el panel, comprobar la orientación, el regreso desde segundo plano y el cierre normal. Un registro de intercambios satisfactorios sin observación del panel es insuficiente.
+La actividad apunta a 30 Hz, deja de dibujar sin foco, libera la ventana al perderla y finaliza la demostración a los 45 segundos de reloj desde el inicio del dibujo si permanece activa. Al volver del segundo plano se comprueba también el tiempo transcurrido. No reinicia el teléfono. La versión 0.2 mantiene la pantalla encendida sólo mientras dibuja al frente. El [informe del panel](panel.md) recoge las dos pruebas físicas.

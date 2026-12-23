@@ -2,18 +2,19 @@
 
 **BloodRose · OPPO Reno5 Lite CPH2205 · MediaTek MT6779 · Android arm64**
 
-**La PowerVR del Reno5 Lite ya dibuja una rosa 3D de 49 200 triángulos mediante Mesa y Zink.** El [fotograma original](docs/rose-f72.png) salió del teléfono a 1080 × 2400. En dos [series de 45 segundos](docs/sustain.md) con lecturas de píxeles sólo en los extremos, el lector de Android recibió los 2 700 cuadros en movimiento a tiempo a 30 Hz. Quedan por comprobar la presentación en pantalla y la aceleración en el kernel de BloodRose.
+**La rosa 3D de BloodRose se vio en la pantalla del Reno5 Lite a 30,00 FPS de media.** La [prueba en el panel](docs/panel.md) duró 45 segundos y la versión 0.2 mantuvo la pantalla encendida hasta el cierre. El [fotograma de referencia](docs/rose-f72.png) a 1080 × 2400 se generó aparte con el lector de Android.
 
 <p align="center"><a href="docs/scene.md"><img src="docs/rose-f72.png" width="238" alt="Rosa de BloodRose generada por la GM9446 sobre fondo oscuro con reflejos naranja"></a></p>
 
-Las pruebas usan Mesa 22.1.7 y Vulkan de ColorOS F.72 fuera de pantalla. La demostración para el panel está compilada, pendiente de prueba visible. La aceleración de la interfaz de [BloodRose](https://github.com/h0nda1337/bloodrose-cph2205) con su propio kernel sigue pendiente.
+El renderizador usa Mesa 22.1.7, Zink y Vulkan de ColorOS F.72. Sigue pendiente acelerar la interfaz de [BloodRose](https://github.com/h0nda1337/bloodrose-cph2205) sobre su kernel Linux 6.6.89.
 
-> **English** · Mesa Zink renders a 41-petal 3D scene through stock Vulkan on the physical GM9446. The app renderer passed off-display depth, motion, window recreation and timing tests. Display presentation and acceleration on the custom kernel remain unverified. The experimental native PowerVR compiler profile is offline only.
+> **English** · Mesa Zink rendered a 41-petal 3D rose on the physical GM9446 through stock ColorOS Vulkan. The 45-second demo reached 30.00 FPS over the observed display interval. Acceleration on the custom kernel remains unverified. The experimental native PowerVR compiler profile is offline only.
 
 ## Qué funciona
 
 | Ruta | Evidencia del 23 de diciembre de 2026 | Alcance |
 | --- | --- | --- |
+| [Panel físico, APK 0.2](docs/panel.md) | 1 321 presentaciones distintas en 44,00 s de muestra, con una única superficie de 1080 × 2290. | [Datos de las dos versiones](data/panel-f72.json). La espera del sistema se conservó en 30 segundos. |
 | [Cadencia durante 45 s](docs/sustain.md) | En dos procesos sin lecturas intermedias, **2 700 de 2 700** cuadros en movimiento a tiempo. Con 14 lecturas intermedias por proceso llegaron a tiempo 2 699 de 2 700. | Reloj de 30 Hz y ventana privada a 1080 × 2400. Se publica el único intervalo omitido y la [comprobación del PNG](data/scene-recheck-f72.json). |
 | [Un patrón por tres rutas](docs/compare.md) | Vulkan directo, GLES sobre Zink y GLES de fábrica. **255 imágenes**, 16 711 680 píxeles correctos y 2 789 088 muestras contadas por Vulkan. | [15 procesos físicos](data/compare-f72.json) y una referencia independiente de CPU. Incluye los fallos exploratorios de reutilización de búferes. |
 | [Rosa 3D y biblioteca de la app](docs/scene.md) | 24 bits de profundidad. El dibujo inicial se recuperó al recrear la ventana. El peor de los 360 cuadros en movimiento tardó 23,06 ms en la prueba a 30 Hz. | [Siete variantes](data/scene-f72.json). Se midió la entrega al lector, hasta la señal del productor. |
@@ -25,9 +26,9 @@ Las pruebas usan Mesa 22.1.7 y Vulkan de ColorOS F.72 fuera de pantalla. La demo
 | [Zink 26.3.3](docs/architecture.md) | Compilación cruzada ARM64. | Faltan dos extensiones obligatorias en el Vulkan del equipo. |
 | [PowerVR nativo 26.3.3](docs/architecture.md#powervr-nativo) | Bibliotecas compiladas y un programa de vértices para el BVNC 24.50.208.504. | Compilación fuera del teléfono. Dos parámetros del compilador son provisionales. |
 
-Las pruebas de 64 × 64 comprobaron **163 840 píxeles en 40 imágenes**. La [prueba de ventana](docs/window.md) comprueba otros **20 736 000 píxeles por proceso** en los búferes entregados por Android. Las pruebas de ventana en un proceso, EGL y OpenGL usaron `zink (PowerVR Rogue GM9446)` y terminaron con código 0. Se retiraron los archivos temporales. No hubo cambios de particiones, instalación de aplicaciones, ventanas visibles ni sustitución de bibliotecas del sistema.
+Las pruebas de 64 × 64 comprobaron **163 840 píxeles en 40 imágenes**. La [prueba de ventana](docs/window.md) comprueba otros **20 736 000 píxeles por proceso** en los búferes entregados por Android. Las pruebas de ventana en un proceso, EGL y OpenGL usaron `zink (PowerVR Rogue GM9446)` y terminaron con código 0. Se retiraron los archivos temporales. Estos ensayos previos a la demo se hicieron sin instalar aplicaciones. Las particiones y las bibliotecas del sistema se conservaron en todas las pruebas.
 
-Zink avisa de tres funciones ausentes relacionadas con polígonos sin relleno, bordes de textura y líneas. Las escenas evitan esas funciones. Miden exactitud, sin evaluar FPS, duración de batería, conformidad Khronos ni aceleración de SurfaceFlinger.
+Zink avisa de tres funciones ausentes relacionadas con polígonos sin relleno, bordes de textura y líneas. Las escenas evitan esas funciones. Las comparaciones de píxeles miden exactitud. La cadencia se mide por separado. Siguen pendientes el consumo de batería, la conformidad y la atribución del trabajo de composición del sistema.
 
 ## Entrega de texturas
 

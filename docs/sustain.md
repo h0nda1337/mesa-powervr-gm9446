@@ -80,8 +80,8 @@ python3 -B tools/sustain.py out/0[1-4].json
 
 La [repetición corta](../data/scene-recheck-f72.json) con este mismo paquete reprodujo el [PNG original](rose-f72.png) byte por byte. También pasó las comprobaciones de profundidad y recreación de la ventana y entregó a tiempo los 90 cuadros de la secuencia corta.
 
-## Prueba que queda en el panel
+## Comparación con el panel
 
 La [actividad](../scene/android_main.c) adquiere una ventana de Android en primer plano. Usa los mismos shaders, geometría, control de profundidad y reloj. Su temporizador cubre 45 segundos de reloj de la actividad desde el inicio del dibujo. En la prueba larga se cuentan 1 350 cuadros de movimiento, aparte de la apertura y de los dos dibujos de preparación. La actividad carece de la señal del lector y la composición de pantalla puede modificar los tiempos.
 
-Al observar la prueba visible, hay que comprobar orientación y color, movimiento de pétalos y puntos, ausencia de cuadros negros al regresar del segundo plano y cierre normal. Un proceso que produce píxeles correctos en memoria aún puede tener problemas al mostrar su primera superficie. La siguiente validación exige ver el panel.
+La [prueba en pantalla](panel.md) confirmó el movimiento fluido de la rosa. La primera versión entró en reposo por inactividad. La versión 0.2 mantuvo la pantalla encendida hasta el cierre sin modificar los ajustes de ColorOS.
