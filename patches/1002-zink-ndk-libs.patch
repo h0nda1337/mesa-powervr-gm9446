@@ -1,0 +1,60 @@
+diff --git a/src/android_stub/meson.build b/src/android_stub/meson.build
+--- a/src/android_stub/meson.build
++++ b/src/android_stub/meson.build
+@@ -1,4 +1,10 @@
+-if with_android_stub
++if with_android_stub and get_option('gm9446-demo')
++  # This shell executable needs only public NDK libraries.
++  dep_android = declare_dependency(
++    dependencies : [cc.find_library('log')],
++    compile_args : ['-DROSE_ZINK_NDK'],
++  )
++elif with_android_stub
+   stub_libs = []
+ 
+   foreach lib : ['backtrace', 'cutils', 'hardware', 'log', 'nativewindow', 'sync']
+diff --git a/src/util/os_misc.c b/src/util/os_misc.c
+--- a/src/util/os_misc.c
++++ b/src/util/os_misc.c
+@@ -55,8 +55,12 @@
+ #if DETECT_OS_ANDROID
+ #  define LOG_TAG "MESA"
+ #  include <unistd.h>
+-#  include <log/log.h>
+-#  include <cutils/properties.h>
++#  if defined(ROSE_ZINK_NDK)
++#    include <android/log.h>
++#  else
++#    include <log/log.h>
++#    include <cutils/properties.h>
++#  endif
+ #elif DETECT_OS_LINUX || DETECT_OS_CYGWIN || DETECT_OS_SOLARIS || DETECT_OS_HURD
+ #  include <unistd.h>
+ #elif DETECT_OS_OPENBSD || DETECT_OS_FREEBSD
+@@ -116,13 +120,15 @@
+    fflush(stdout);
+    fputs(message, fout);
+    fflush(fout);
+-#  if DETECT_OS_ANDROID
++#  if defined(ROSE_ZINK_NDK)
++   __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "%s", message);
++#  elif DETECT_OS_ANDROID
+    LOG_PRI(ANDROID_LOG_ERROR, LOG_TAG, "%s", message);
+ #  endif
+ #endif
+ }
+ 
+-#if DETECT_OS_ANDROID
++#if DETECT_OS_ANDROID && !defined(ROSE_ZINK_NDK)
+ #  include <ctype.h>
+ #  include "hash_table.h"
+ #  include "ralloc.h"
+@@ -206,7 +212,7 @@
+ os_get_option(const char *name)
+ {
+    const char *opt = getenv(name);
+-#if DETECT_OS_ANDROID
++#if DETECT_OS_ANDROID && !defined(ROSE_ZINK_NDK)
+    if (!opt) {
+       opt = os_get_android_option(name);
+    }

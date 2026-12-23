@@ -1,0 +1,31 @@
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -1801,11 +1801,27 @@
+          if (zink_resource_usage_is_unflushed_write(res))
+             zink_resource_usage_wait(ctx, res, ZINK_RESOURCE_ACCESS_WRITE);
+          zink_transfer_copy_bufimage(ctx, staging_res, res, trans);
++         /* Make the image-to-buffer copy visible to host reads. */
++         zink_resource_buffer_barrier(ctx, staging_res, VK_ACCESS_HOST_READ_BIT,
++                                      VK_PIPELINE_STAGE_HOST_BIT);
+          /* need to wait for rendering to finish */
+          zink_fence_wait(pctx);
+       }
+ 
+       ptr = map_resource(screen, staging_res);
++      if (ptr && (usage & PIPE_MAP_READ) && !staging_res->obj->coherent) {
++         /* Wait above, then invalidate only the mapped staging allocation.
++          * Do not use the source image's memory or its tiling here.
++          */
++         struct zink_resource_object *obj = staging_res->obj;
++         VkMappedMemoryRange range =
++            zink_resource_init_mem_range(screen, obj, obj->offset, templ.width0);
++         if (VKSCR(InvalidateMappedMemoryRanges)(screen->dev, 1, &range) != VK_SUCCESS) {
++            mesa_loge("ZINK: staging buffer invalidation failed");
++            unmap_resource(screen, staging_res);
++            goto fail;
++         }
++      }
+    } else {
+       assert(!res->optimal_tiling);
+       ptr = map_resource(screen, res);

@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Run one local Mesa demo on a single authorized stock CPH2205."""
+import argparse
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def adb(*args, check=True, seconds=12):
+    try:
+        r = subprocess.run(["adb", *args], capture_output=True, timeout=seconds)
+    except (OSError, subprocess.TimeoutExpired):
+        raise RuntimeError("ADB unavailable or timed out") from None
+    if check and r.returncode:
+        raise RuntimeError("ADB command failed")
+    return r.returncode, r.stdout.decode(errors="replace").strip(), r.stderr.decode(errors="replace").strip()
+
+
+def single_stock_device():
+    lines = adb("devices")[1].splitlines()
+    devices = [line.split() for line in lines[1:] if line.strip()]
+    if len(devices) != 1 or len(devices[0]) != 2 or devices[0][1] != "device":
+        raise RuntimeError("Expected exactly one authorized Android device")
+    serial = devices[0][0]
+    if ":" in serial or serial.startswith("emulator-") or adb("-d", "get-serialno")[1] != serial:
+        raise RuntimeError("Use the physical USB connection")
+
+    def shell(*args, **opts):
+        return adb("-s", serial, "shell", "-T", *args, **opts)
+
+    expected = {"ro.product.model": "CPH2205", "ro.build.display.id": "CPH2205_11_F.72",
+                "ro.product.cpu.abi": "arm64-v8a", "sys.boot_completed": "1"}
+    for prop, value in expected.items():
+        if shell("getprop", prop)[1] != value:
+            raise RuntimeError("Wrong device, OS or boot state. Stopping before transfer.")
+    return serial, shell
+
+
+def payload(binary):
+    egl = binary.is_dir()
+    if egl:
+        names = ("rose-egl", "libglapi.so", "libEGL_rose.so", "libGLESv2_rose.so", "zink_dri.so")
+        sources = {name: binary / name for name in names}
+    else:
+        sources = {"rose-zink": binary}
+    hashes = {}
+    for name, path in sources.items():
+        buf = path.read_bytes()
+        if buf[:6] != b"\x7fELF\x02\x01" or buf[16:20] != b"\x03\x00\xb7\x00":
+            raise RuntimeError("Expected arm64 ELF for " + name)
+        if name in ("rose-zink", "zink_dri.so") and b"libvulkan.so\0" not in buf:
+            raise RuntimeError("Missing Vulkan loader")
+        if name == "rose-zink" and b"gm9446_zink_readback_ok" not in buf:
+            raise RuntimeError("Wrong executable")
+        if name == "rose-egl" and b"gm9446_egl_gles_ok" not in buf:
+            raise RuntimeError("Wrong executable")
+        hashes[name] = hashlib.sha256(buf).hexdigest()
+    if egl:
+        lines = "".join(f"{hashes[k]}  {k}\n" for k in sorted(hashes))
+        fingerprint = hashlib.sha256(lines.encode()).hexdigest()
+    else:
+        fingerprint = hashes["rose-zink"]
+    return sources, hashes, fingerprint
+
+
+def complete_readback(egl, output, status):
+    """Check the renderer, every frame and the exit code independently."""
+    if status != 0:
+        return False
+    start = "stage=start frontend={} driver=zink mesa=22.1.7"
+    renderer = "stage=context renderer=zink (PowerVR Rogue GM9446) version="
+    if egl:
+        expected = [start.format("egl"), "stage=egl version=1.5 vendor=Mesa Project",
+                    renderer + "OpenGL ES 2.0 Mesa 22.1.7",
+                    "stage=draw shader=GLSL_ES_100 texture=RGBA8_2x2"]
+        expected.extend(f"stage=gles frame={i} pixels=4096 mismatches=0" for i in range(4))
+        expected.append("result=gm9446_egl_gles_ok")
+    else:
+        expected = [start.format("osmesa"),
+                    "stage=screen vendor=0x1010 device=0x24208504 name=zink (PowerVR Rogue GM9446)",
+                    renderer + "2.1 Mesa 22.1.7"]
+        expected.extend(f"stage=readback frame={i} pixels=4096 mismatches=0 max_delta=0 front_errors=0"
+                        for i in range(2))
+        expected.append("result=gm9446_zink_readback_ok")
+    return [s for s in output.splitlines() if s.startswith(("stage=", "result="))] == expected
+
+
+def run(binary, sha256):
+    sources, hashes, fingerprint = payload(binary)
+    if fingerprint != sha256:
+        raise RuntimeError("Local SHA-256 mismatch")
+    egl = binary.is_dir()
+    serial, shell = single_stock_device()
+    folder = shell("toybox", "mktemp", "-d", "-p", "/data/local/tmp", "rose-zink.XXXXXXXX")[1]
+    if not re.fullmatch(r"/data/local/tmp/rose-zink\.[a-zA-Z0-9]{6,12}", folder):
+        raise RuntimeError("Unexpected temporary directory. Nothing uploaded.")
+    program = "rose-egl" if egl else "rose-zink"
+    paths = {name: folder + "/" + name for name in sources}
+    try:
+        for name, source in sources.items():
+            adb("-s", serial, "push", str(source), paths[name], seconds=60)
+            sums = shell("toybox", "sha256sum", paths[name])[1].split()
+            if not sums or sums[0] != hashes[name]:
+                raise RuntimeError("On-device SHA-256 mismatch")
+        shell("chmod", "700", paths[program])
+        print("stock=CPH2205_11_F.72 sha256=" + sha256, flush=True)
+        env = ["env", "LD_LIBRARY_PATH=" + folder] if egl else []
+        rc, out, err = shell("toybox", "timeout", "-k", "3", "45", *env, paths[program],
+                             seconds=60, check=False)
+        print(out)
+        if err:
+            print(err, file=sys.stderr)
+        if rc >= 0xffffff80:  # Older Windows adb sign-extends shell exit bytes.
+            rc &= 255
+        print(f"process_exit={rc}")
+        if not complete_readback(egl, out, rc):
+            raise RuntimeError("No complete GM9446 readback")
+    finally:
+        try:
+            shell("rm", "-f", *paths.values())
+            shell("rmdir", folder)
+            if shell("test", "!", "-e", folder, check=False)[0] != 0:
+                raise RuntimeError("Directory still present")
+        except RuntimeError:
+            raise RuntimeError("Could not confirm cleanup of " + folder) from None
+        print("temporary_directory_removed=yes")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path, help="trusted rose-zink file or rose-egl directory")
+    parser.add_argument("--sha256", help="expected digest of your own build")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--digest", action="store_true", help="print digest locally without ADB")
+    action.add_argument("--run-on-stock", action="store_true",
+                        help="copy, run and remove the demo on stock ColorOS F.72")
+    args = parser.parse_args()
+    try:
+        if args.digest:
+            print(payload(args.binary.resolve())[2])
+        elif not args.sha256:
+            parser.error("--sha256 is required for --run-on-stock")
+        else:
+            run(args.binary.resolve(), args.sha256.lower())
+    except (OSError, RuntimeError) as e:
+        parser.exit(1, f"{e}\n")

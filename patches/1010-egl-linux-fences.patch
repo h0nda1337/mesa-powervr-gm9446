@@ -1,0 +1,15 @@
+diff --git a/src/util/libsync.h b/src/util/libsync.h
+--- a/src/util/libsync.h
++++ b/src/util/libsync.h
+@@ -42,7 +42,10 @@
+ extern "C" {
+ #endif
+ 
+-#ifdef ANDROID
++/* The surfaceless build uses the existing Linux fence helpers below.
++ * NDK r27d does not expose sync_wait() as a public symbol.
++ */
++#if defined(ANDROID) && defined(HAVE_ANDROID_PLATFORM)
+ /* On Android, rely on the system's libsync instead of rolling our own
+  * sync_wait() and sync_merge().  This gives us compatibility with pre-4.7
+  * Android kernels.

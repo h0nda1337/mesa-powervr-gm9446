@@ -1,0 +1,54 @@
+diff --git a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -18,6 +18,9 @@
+ # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ # SOFTWARE.
+ 
++option('gm9446-demo', type : 'boolean', value : false,
++       description : 'Link the BloodRose GM9446 headless Zink demo')
++
+ option(
+   'platforms',
+   type : 'array',
+diff --git a/src/gallium/meson.build b/src/gallium/meson.build
+--- a/src/gallium/meson.build
++++ b/src/gallium/meson.build
+@@ -186,6 +186,25 @@
+   subdir('frontends/dri')
+   subdir('targets/dri')
+ endif
++if get_option('gm9446-demo')
++  if with_osmesa or not with_opengl or not with_gallium_zink or with_shared_glapi
++    error('gm9446-demo requires static glapi, OpenGL, Zink and -Dosmesa=false')
++  endif
++  # Link only the OSMesa frontend. The executable supplies the Zink-only
++  # screen factory and does not include the OSMesa software target.
++  subdir('frontends/osmesa')
++  executable(
++    'rose-zink',
++    'rose_zink.c',
++    include_directories : [
++      inc_include, inc_src, inc_gallium, inc_gallium_aux, inc_gallium_drivers,
++    ],
++    link_whole : [libosmesa_st, libglapi_static],
++    link_with : [libmesa, libgallium],
++    dependencies : [dep_thread, dep_clock, dep_unwind, driver_zink, dep_vulkan],
++    install : false,
++  )
++endif
+ if with_osmesa
+   subdir('frontends/osmesa')
+   subdir('targets/osmesa')
+diff --git a/src/gallium/drivers/zink/zink_screen.c b/src/gallium/drivers/zink/zink_screen.c
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -2379,7 +2379,7 @@
+ {
+    struct zink_screen *ret = zink_internal_create_screen(config);
+ 
+-   return &ret->base;
++   return ret ? &ret->base : NULL;
+ }
+ 
+ struct pipe_screen *

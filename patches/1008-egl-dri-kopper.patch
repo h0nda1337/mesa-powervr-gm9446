@@ -1,0 +1,30 @@
+diff --git a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -311,7 +311,7 @@
+   pre_args += '-DBUILDING_MESA'
+ elif ['windows', 'cygwin'].contains(host_machine.system())
+   with_dri_platform = 'windows'
+-elif system_has_kms_drm
++elif system_has_kms_drm or rose_egl
+   with_dri_platform = 'drm'
+ else
+   # FIXME: haiku doesn't use dri, and xlib doesn't use dri, probably should
+diff --git a/src/gallium/frontends/dri/kopper.c b/src/gallium/frontends/dri/kopper.c
+--- a/src/gallium/frontends/dri/kopper.c
++++ b/src/gallium/frontends/dri/kopper.c
+@@ -44,12 +44,14 @@
+ #include <vulkan/vulkan.h>
+ 
+ 
++#ifdef VK_USE_PLATFORM_XCB_KHR
+ #include <xcb/xcb.h>
+ #include <xcb/dri3.h>
+ #include <xcb/present.h>
+ #include <xcb/xfixes.h>
+ #include "util/libsync.h"
+ #include <X11/Xlib-xcb.h>
++#endif
+ #include "drm-uapi/drm_fourcc.h"
+ 
+ struct kopper_drawable {

@@ -1,0 +1,35 @@
+diff --git a/src/imagination/common/device_info/gm9446.h b/src/imagination/common/device_info/gm9446.h
+--- a/src/imagination/common/device_info/gm9446.h
++++ b/src/imagination/common/device_info/gm9446.h
+@@ -21,6 +21,7 @@
+       .b = 24, .v = 50, .n = 208, .c = 504,
+    },
+    .features = {
++      .has_astc = true, /* Stock Vulkan reports textureCompressionASTC_LDR. */
+       .has_compute = true,
+       .has_fbcdc_algorithm = true,
+       .has_gs_rta_support = true,
+diff --git a/src/imagination/pco/uscgen/pco_clc.c b/src/imagination/pco/uscgen/pco_clc.c
+--- a/src/imagination/pco/uscgen/pco_clc.c
++++ b/src/imagination/pco/uscgen/pco_clc.c
+@@ -365,6 +365,20 @@
+          goto err_free_mem_ctx;
+       }
+       device_ids[d] = pvr_get_packed_bvnc(&device_infos[d]);
++      if (device_ids[d] == PVR_BVNC_PACK(24, 50, 208, 504)) {
++         /* This copy belongs only to pco_clc. Never populate the runtime
++          * profile with unverified numbers. The register allocator needs
++          * nonzero budgets even for an off-device vertex program.
++          */
++         fprintf(stderr, "GM9446 offline only: using PCO common resource "
++                         "budgets for unified_store_depth and usc_slots\n");
++         device_infos[d].features.unified_store_depth =
++            pvr_device_info_common.features.unified_store_depth;
++         device_infos[d].features.has_unified_store_depth = true;
++         device_infos[d].features.usc_slots =
++            pvr_device_info_common.features.usc_slots;
++         device_infos[d].features.has_usc_slots = true;
++      }
+    }
+ 
+    /* Common device. */

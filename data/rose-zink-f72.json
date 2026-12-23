@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-23",
+  "platform": "OPPO Reno5 Lite CPH2205 / ColorOS CPH2205_11_F.72",
+  "route": "OSMesa frontend / Zink 22.1.7 / stock Vulkan driver 5776728",
+  "scope": "Off-screen only. Includes both GL readback and OSMesa front buffer checks.",
+  "size": [
+    64,
+    64
+  ],
+  "frames_per_process": 2,
+  "independent_processes": 4,
+  "identical_filtered_output": true,
+  "clean_rebuild_same_sha256": true,
+  "output": [
+    "stock=CPH2205_11_F.72 sha256=bba3dd2a769086f901e36eb88e83f8e71950a60487287ce790c6fd287236f317",
+    "WARNING: Some incorrect rendering might occur because the selected Vulkan device (PowerVR Rogue GM9446) doesn't support base Zink requirements: feats.features.fillModeNonSolid have_EXT_custom_border_color have_EXT_line_rasterization",
+    "stage=start frontend=osmesa driver=zink mesa=22.1.7",
+    "stage=screen vendor=0x1010 device=0x24208504 name=zink (PowerVR Rogue GM9446)",
+    "stage=context renderer=zink (PowerVR Rogue GM9446) version=2.1 Mesa 22.1.7",
+    "stage=readback frame=0 pixels=4096 mismatches=0 max_delta=0 front_errors=0",
+    "stage=readback frame=1 pixels=4096 mismatches=0 max_delta=0 front_errors=0",
+    "result=gm9446_zink_readback_ok",
+    "process_exit=0",
+    "temporary_directory_removed=yes"
+  ]
+}

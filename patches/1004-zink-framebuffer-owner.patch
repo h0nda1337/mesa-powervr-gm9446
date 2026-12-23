@@ -1,0 +1,17 @@
+diff --git a/src/gallium/drivers/zink/zink_framebuffer.c b/src/gallium/drivers/zink/zink_framebuffer.c
+--- a/src/gallium/drivers/zink/zink_framebuffer.c
++++ b/src/gallium/drivers/zink/zink_framebuffer.c
+@@ -267,8 +267,11 @@
+       struct zink_surface *surf;
+       if (state->attachments[i]) {
+          surf = zink_csurface(attachments[i]);
+-         /* no ref! */
+-         fb->surfaces[i] = attachments[i];
++         /* The framebuffer_refs list lives on the underlying surface.
++          * surface_clear_fb_refs compares against that same pipe_surface,
++          * not the transient per-context wrapper. No extra reference.
++          */
++         fb->surfaces[i] = &surf->base;
+          num_attachments++;
+          util_dynarray_append(&surf->framebuffer_refs, struct zink_framebuffer*, fb);
+       } else {

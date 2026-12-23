@@ -1,0 +1,35 @@
+{
+  "libdrm": {
+    "archive": "libdrm-2.4.125",
+    "url": "https://dri.freedesktop.org/libdrm/libdrm-2.4.125.tar.xz",
+    "sha256": "d4bae92797a50f81a93524762e0410a49cd84cfa0f997795bc0172ac8fb1d96a",
+    "patches": []
+  },
+  "legacy": {
+    "archive": "mesa-22.1.7",
+    "url": "https://archive.mesa3d.org/older-versions/22.x/mesa-22.1.7.tar.xz",
+    "sha256": "da838eb2cf11d0e08d0e9944f6bd4d96987fdc59ea2856f8c70a31a82b355d89",
+    "patches": [
+      "1001-zink-offscreen-demo",
+      "1002-zink-ndk-libs",
+      "1003-zink-staging-readback",
+      "1004-zink-framebuffer-owner",
+      "1005-zink-arm64-framebuffer-handles",
+      "1006-zink-egl-surfaceless",
+      "1007-egl-ndk-stack",
+      "1008-egl-dri-kopper",
+      "1009-egl-zink-exports",
+      "1010-egl-linux-fences"
+    ]
+  },
+  "mesa": {
+    "archive": "mesa-26.3.3",
+    "url": "https://archive.mesa3d.org/mesa-26.3.3.tar.xz",
+    "sha256": "36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025",
+    "patches": [
+      "0001-pvr-gm9446-offline",
+      "0002-pvr-cross-libdrm",
+      "0003-pco-offline-budgets"
+    ]
+  }
+}

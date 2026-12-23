@@ -1,0 +1,63 @@
+diff --git a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -18,6 +18,8 @@
+ # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ # SOFTWARE.
+ 
++option('gm9446-egl', type : 'boolean', value : false,
++       description : 'Headless EGL + Zink using public Android NDK libraries')
+ option('gm9446-demo', type : 'boolean', value : false,
+        description : 'Link the BloodRose GM9446 headless Zink demo')
+ 
+diff --git a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -238,7 +238,12 @@
+ with_gallium = gallium_drivers.length() != 0
+ with_gallium_kmsro = with_gallium_v3d or with_gallium_vc4 or with_gallium_etnaviv or with_gallium_panfrost or with_gallium_lima or with_gallium_freedreno
+ 
+-if with_gallium and system_has_kms_drm
++rose_egl = get_option('gm9446-egl')
++if rose_egl and (not with_gallium_zink or not get_option('android-stub') or get_option('gm9446-demo'))
++  error('gm9446-egl needs Zink, android-stub and its own build directory')
++endif
++# Surfaceless EGL still needs the DRI frontend, even without a KMS display.
++if with_gallium and (system_has_kms_drm or rose_egl)
+   _glx = get_option('glx')
+   _egl = get_option('egl')
+   if _glx == 'dri' or _egl == 'enabled' or (_glx == 'disabled' and _egl != 'disabled')
+@@ -496,6 +501,10 @@
+ endif
+ 
+ foreach platform : _platforms
++  if platform == 'android' and rose_egl
++    # No Android WSI or gralloc. Use a pbuffer via EGL_MESA_platform_surfaceless.
++    continue
++  endif
+   pre_args += '-DHAVE_@0@_PLATFORM'.format(platform.to_upper())
+ endforeach
+ 
+diff --git a/src/android_stub/meson.build b/src/android_stub/meson.build
+--- a/src/android_stub/meson.build
++++ b/src/android_stub/meson.build
+@@ -1,4 +1,4 @@
+-if with_android_stub and get_option('gm9446-demo')
++if with_android_stub and (get_option('gm9446-demo') or rose_egl)
+   # This shell executable needs only public NDK libraries.
+   dep_android = declare_dependency(
+     dependencies : [cc.find_library('log')],
+diff --git a/src/egl/meson.build b/src/egl/meson.build
+--- a/src/egl/meson.build
++++ b/src/egl/meson.build
+@@ -125,7 +125,9 @@
+     ]
+     incs_for_egl += include_directories('wayland/wayland-drm')
+   endif
+-  if with_platform_android
++  if rose_egl
++    deps_for_egl += dep_android
++  elif with_platform_android
+     deps_for_egl += dep_android
+     files_egl += files('drivers/dri2/platform_android.c')
+     if dep_android_mapper4.found()

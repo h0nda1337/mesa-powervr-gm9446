@@ -1,0 +1,106 @@
+diff --git a/meson.options b/meson.options
+--- a/meson.options
++++ b/meson.options
+@@ -238,7 +238,7 @@
+ option('imagination-uscgen-devices',
+   type : 'array',
+   value : [],
+-  choices : ['axe-1-16m', 'bxs-4-64', 'gx6250'],
++  choices : ['axe-1-16m', 'bxs-4-64', 'gm9446', 'gx6250'],
+   description : 'List of devices for which to pre-build USC program binaries.',
+ )
+ 
+diff --git a/src/imagination/common/pvr_device_info.c b/src/imagination/common/pvr_device_info.c
+--- a/src/imagination/common/pvr_device_info.c
++++ b/src/imagination/common/pvr_device_info.c
+@@ -36,6 +36,7 @@
+ #include "device_info/gx6650.h"
+ #include "device_info/ge7800.h"
+ #include "device_info/ge8300.h"
++#include "device_info/gm9446.h"
+ #include "device_info/axe-1-16m.h"
+ #include "device_info/bxe-2-32.h"
+ #include "device_info/bxe-4-32.h"
+@@ -54,6 +55,8 @@
+    &pvr_device_info_22_67_54_30,
+    &pvr_device_info_22_68_54_30,
+    &pvr_device_info_22_102_54_38,
++   /* PCO offline lookup by name only. No runtime resource limits yet. */
++   &pvr_device_info_24_50_208_504,
+    &pvr_device_info_33_15_11_3,
+    &pvr_device_info_36_29_52_182,
+    &pvr_device_info_36_50_54_182,
+@@ -88,6 +91,9 @@
+       CASE_PACKED_BVNC_DEVICE_INFO(22, 67, 54, 30);
+       CASE_PACKED_BVNC_DEVICE_INFO(22, 68, 54, 30);
+       CASE_PACKED_BVNC_DEVICE_INFO(22, 102, 54, 38);
++   case PVR_BVNC_PACK(24, 50, 208, 504):
++      /* Known target, but the compiler-only profile is not safe for queues. */
++      return -ENODEV;
+       CASE_PACKED_BVNC_DEVICE_INFO(33, 15, 11, 3);
+       CASE_PACKED_BVNC_DEVICE_INFO(36, 29, 52, 182);
+       CASE_PACKED_BVNC_DEVICE_INFO(36, 50, 54, 182);
+diff --git a/src/imagination/pco/uscgen/pco_clc.c b/src/imagination/pco/uscgen/pco_clc.c
+--- a/src/imagination/pco/uscgen/pco_clc.c
++++ b/src/imagination/pco/uscgen/pco_clc.c
+@@ -360,7 +360,10 @@
+          if (device_names[d][u] == '-')
+             device_names[d][u] = '_';
+ 
+-      pvr_device_info_init_public_name(&device_infos[d], devices[d]);
++      if (!pvr_device_info_init_public_name(&device_infos[d], devices[d])) {
++         fprintf(stderr, "Unknown PowerVR compiler target: %s\n", devices[d]);
++         goto err_free_mem_ctx;
++      }
+       device_ids[d] = pvr_get_packed_bvnc(&device_infos[d]);
+    }
+ 
+diff --git a/src/imagination/common/device_info/gm9446.h b/src/imagination/common/device_info/gm9446.h
+new file mode 100644
+--- /dev/null
++++ b/src/imagination/common/device_info/gm9446.h
+@@ -0,0 +1,44 @@
++/*
++ * Copyright © 2026 BloodRose contributors
++ * SPDX-License-Identifier: MIT
++ *
++ * Offline PCO profile, MT6779. Source: OPPO m1.13ED5776728,
++ * rgxconfig_km_24.V.208.504.h and rgxcore_km_24.50.208.504.h.
++ * Device ID is from the stock Vulkan report. A field omitted here is
++ * unknown; don't use this incomplete profile to submit real work.
++ */
++#ifndef GM9446_H
++#define GM9446_H
++
++#include "pvr_device_info.h"
++
++static const struct pvr_device_info pvr_device_info_24_50_208_504 = {
++   .ident = {
++      .device_id = 0x24208504,
++      .series_name = "Rogue",
++      .public_name = "GM9446",
++      .arch = PVR_DEVICE_ARCH_ROGUE,
++      .b = 24, .v = 50, .n = 208, .c = 504,
++   },
++   .features = {
++      .has_compute = true,
++      .has_fbcdc_algorithm = true,
++      .has_gs_rta_support = true,
++      .has_num_clusters = true,
++      .has_num_raster_pipes = true,
++      .has_pbe2_in_xe = true,
++      .has_roguexe = true,
++      .has_simple_internal_parameter_format = true,
++      .has_simple_internal_parameter_format_v2 = true,
++      .has_simple_parameter_format_version = true,
++      .has_slc_cache_line_size_bits = true,
++
++      .fbcdc_algorithm = 3U,
++      .num_clusters = 2U,
++      .num_raster_pipes = 2U,
++      .simple_parameter_format_version = 2U,
++      .slc_cache_line_size_bits = 512U,
++   },
++};
++
++#endif /* GM9446_H */

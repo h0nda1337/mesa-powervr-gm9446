@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-23",
+  "platform": "OPPO Reno5 Lite CPH2205 / ColorOS CPH2205_11_F.72",
+  "route": "EGL 1.5 / OpenGL ES 2.0 / Zink 22.1.7 / stock Vulkan driver 5776728",
+  "scope": "Surfaceless pbuffer. GLSL ES 1.00, vertex buffer, 2x2 RGBA texture and independent CPU reference for four orientations.",
+  "size": [
+    64,
+    64
+  ],
+  "frames_per_process": 4,
+  "independent_processes": 3,
+  "identical_filtered_output": true,
+  "output": [
+    "stock=CPH2205_11_F.72 sha256=7f93031cb48d41d9483548586b30a57d2a86be3da3ba3e95856859136fddd408",
+    "WARNING: Some incorrect rendering might occur because the selected Vulkan device (PowerVR Rogue GM9446) doesn't support base Zink requirements: feats.features.fillModeNonSolid have_EXT_custom_border_color have_EXT_line_rasterization",
+    "stage=start frontend=egl driver=zink mesa=22.1.7",
+    "stage=egl version=1.5 vendor=Mesa Project",
+    "stage=context renderer=zink (PowerVR Rogue GM9446) version=OpenGL ES 2.0 Mesa 22.1.7",
+    "stage=draw shader=GLSL_ES_100 texture=RGBA8_2x2",
+    "stage=gles frame=0 pixels=4096 mismatches=0",
+    "stage=gles frame=1 pixels=4096 mismatches=0",
+    "stage=gles frame=2 pixels=4096 mismatches=0",
+    "stage=gles frame=3 pixels=4096 mismatches=0",
+    "result=gm9446_egl_gles_ok",
+    "process_exit=0",
+    "temporary_directory_removed=yes"
+  ]
+}

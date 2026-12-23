@@ -1,0 +1,6 @@
+-Dauto_features=disabled
+-Ddefault_library=static
+-Dbuildtype=release
+-Dtests=false
+-Dinstall-test-programs=false
+-Dudev=false

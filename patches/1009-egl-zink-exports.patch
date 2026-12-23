@@ -1,0 +1,27 @@
+diff --git a/src/gallium/targets/dri/meson.build b/src/gallium/targets/dri/meson.build
+--- a/src/gallium/targets/dri/meson.build
++++ b/src/gallium/targets/dri/meson.build
+@@ -29,8 +29,10 @@
+ gallium_dri_drivers = []
+ 
+ if with_ld_version_script
+-  gallium_dri_ld_args += ['-Wl,--version-script', join_paths(meson.current_source_dir(), 'dri.sym')]
+-  gallium_dri_link_depends += files('dri.sym')
++  # Android's lld verifies each named export. This build only provides Zink.
++  dri_exports = rose_egl ? 'dri_rose.sym' : 'dri.sym'
++  gallium_dri_ld_args += ['-Wl,--version-script', join_paths(meson.current_source_dir(), dri_exports)]
++  gallium_dri_link_depends += files(dri_exports)
+ endif
+ if with_ld_dynamic_list
+   gallium_dri_ld_args += ['-Wl,--dynamic-list', join_paths(meson.current_source_dir(), '../dri-vdpau.dyn')]
+diff --git a/src/gallium/targets/dri/dri_rose.sym b/src/gallium/targets/dri/dri_rose.sym
+new file mode 100644
+--- /dev/null
++++ b/src/gallium/targets/dri/dri_rose.sym
+@@ -0,0 +1,6 @@
++{
++  global:
++    __driDriverGetExtensions_zink;
++  local:
++    *;
++};

@@ -1,0 +1,23 @@
+diff --git a/src/util/meson.build b/src/util/meson.build
+--- a/src/util/meson.build
++++ b/src/util/meson.build
+@@ -209,6 +209,8 @@
+ 
+ if with_platform_android
+   deps_for_libmesa_util += dep_android
++endif
++if with_platform_android and not rose_egl
+   files_debug_stack = files('u_debug_stack_android.cpp')
+  else
+   files_debug_stack = files(
+diff --git a/src/util/u_debug_stack.c b/src/util/u_debug_stack.c
+--- a/src/util/u_debug_stack.c
++++ b/src/util/u_debug_stack.c
+@@ -178,6 +178,6 @@
+             frame_ip(&backtrace[i]));
+    }
+ }
+-#elif defined(ANDROID)
++#elif defined(ANDROID) && !defined(ROSE_ZINK_NDK)
+    /* Not implemented here; see u_debug_stack_android.cpp */
+ #else /* ! HAVE_LIBUNWIND */
